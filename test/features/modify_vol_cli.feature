@@ -159,6 +159,7 @@ Feature: Command line volume modification
       | keyfiles       | key.2             |
       | new_keyfiles   | key.1, key.2      |
       | new_pbkdf_prf  | SHA512            |
+      | prompt_skipped | yes               |
     And I map volume tmpvol1 as vcplay_test using the following settings:
       | keyfiles          | key.1, key.2   |
       | prompt_skipped    | yes            |
