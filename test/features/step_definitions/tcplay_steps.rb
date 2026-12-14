@@ -1,5 +1,16 @@
 require 'rspec/expectations'
 require 'expect'
+require 'tempfile'
+
+def run_tcplay_with_stderr(&interact)
+  Tempfile.create do |stderr|
+    IO.popen("#{@tcplay} #{@args.join(' ')}", 'r+', err: stderr, &interact)
+    @error = ($? != 0)
+    stderr.rewind
+    @tcplay_stderr = stderr.read
+    $stderr.write(@tcplay_stderr)
+  end
+end
 
 
 Given /^I corrupt sectors ([^\s]+) to ([^\s]+) of volume ([^\s]+)$/ do |first,last,vol|
@@ -101,7 +112,7 @@ Given /^I create a volume ([^\s]+) of size (\d+)M with the following parameters:
 
   @files_to_delete << "volumes/#{vol}"
 
-  IO.popen("#{@tcplay} #{@args.join(' ')}", mode='r+') do |tcplay_io|
+  run_tcplay_with_stderr do |tcplay_io|
     next unless tcplay_io.expect(/Passphrase/, 10)
     tcplay_io.write("#{s['passphrase']}\n")
 
@@ -128,7 +139,6 @@ Given /^I create a volume ([^\s]+) of size (\d+)M with the following parameters:
     tcplay_io.close_write
     tcplay_io.read
   end
-  @error = ($? != 0)
 end
 
 
@@ -162,7 +172,7 @@ Given /^I request information about volume ([^\s]+) using the following settings
 
   @info = {}
 
-  IO.popen("#{@tcplay} #{@args.join(' ')}", mode='r+') do |tcplay_io|
+  run_tcplay_with_stderr do |tcplay_io|
     unless ParseHelper.is_yes(s['prompt_skipped'])
       tcplay_io.expect /Passphrase:/, 60 do
         tcplay_io.write("#{s['passphrase']}\n")
@@ -180,7 +190,6 @@ Given /^I request information about volume ([^\s]+) using the following settings
       end
     end
   end
-  @error = ($? != 0)
 end
 
 
@@ -226,7 +235,7 @@ Given /^I modify volume ([^\s]+) using the following settings:$/ do |vol,setting
   s['new_passphrase'] ||= ''
   new_passphrase_prompt = nil
 
-  IO.popen("#{@tcplay} #{@args.join(' ')}", mode='r+') do |tcplay_io|
+  run_tcplay_with_stderr do |tcplay_io|
     unless ParseHelper.is_yes(s['prompt_skipped'])
       tcplay_io.expect /Passphrase:/, 60 do
         tcplay_io.write("#{s['passphrase']}\n")
@@ -243,7 +252,6 @@ Given /^I modify volume ([^\s]+) using the following settings:$/ do |vol,setting
     tcplay_io.close_write
     tcplay_io.read
   end
-  @error = ($? != 0)
   new_passphrase_prompt.should_not be_nil unless @error
 end
 
@@ -384,6 +392,11 @@ Then %r{^I expect valid checksums in both AES-256-XTS/SHA512-VC headers of volum
       stored_crc.should eq(expected_crc), "Incorrect CRC32 in the #{name} volume header"
     end
   end
+end
+
+Then /^I expect (\d+) low PIM warnings?$/ do |count|
+  warning = "Warning: This PIM provides less protection against password guessing than the default setting."
+  @tcplay_stderr.each_line.count { |line| line.chomp == warning }.should == count.to_i
 end
 
 Then /^I expect tcplay to succeed$/ do
