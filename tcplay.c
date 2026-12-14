@@ -100,9 +100,9 @@ struct pbkdf_prf_algo pbkdf_prf_algos[] = {
 	{ "whirlpool",		"whirlpool",	1000,	TC_SIG, 0},
 	{ "RIPEMD160-VC",	"RIPEMD160",	655331,	VC_SIG, 0},
 	{ "RIPEMD160-VC",	"RIPEMD160",	327661,	VC_SIG, 1},
-	{ "SHA512-VC",		"SHA512",	500000,	VC_SIG, 0},
-	{ "whirlpool-VC",	"whirlpool",	500000,	VC_SIG, 0},
-	{ "SHA256-VC",		"SHA256",	500000,	VC_SIG, 0},
+	{ "SHA512-VC",		"SHA512",	PIM_ITERATIONS(DEFAULT_PIM_VALUE), VC_SIG, 0},
+	{ "whirlpool-VC",	"whirlpool",	PIM_ITERATIONS(DEFAULT_PIM_VALUE), VC_SIG, 0},
+	{ "SHA256-VC",		"SHA256",	PIM_ITERATIONS(DEFAULT_PIM_VALUE), VC_SIG, 0},
 	{ "SHA256-VC",		"SHA256",	200000,	VC_SIG, 1},
 	{ NULL,			NULL,		0,	NULL,	0}
 };
@@ -454,14 +454,29 @@ supports_pim(const struct pbkdf_prf_algo *prf)
 	return !prf->sys && strcmp(prf->sig, VC_SIG) == 0;
 }
 
-static int
-apply_pim(struct pbkdf_prf_algo *prf, int pim)
+static void
+warn_low_pim(int iterations, int default_iterations)
 {
+	if (tc_internal_verbose && iterations < default_iterations) {
+		fputs("Warning: This PIM provides less protection against "
+		    "password guessing than the default setting.\n", stderr);
+	}
+}
+
+static int
+apply_pim(struct pbkdf_prf_algo *prf, int pim, int show_pim_warning)
+{
+	int iterations;
+
 	if (pim <= 0)
 		return 0;
 	if (!supports_pim(prf))
 		return EINVAL;
-	prf->iteration_count = 15000 + pim * 1000;
+	iterations = PIM_ITERATIONS(pim);
+	if (show_pim_warning) {
+		warn_low_pim(iterations, prf->iteration_count);
+	}
+	prf->iteration_count = iterations;
 	return 0;
 }
 
@@ -487,8 +502,9 @@ process_hdr(const char *dev, int flags, unsigned char *pass, int passlen,
 	found = 0;
 	for (i = 0; !found && pbkdf_prf_algos[i].name != NULL; i++) {
 		prf = pbkdf_prf_algos[i];
-		if (apply_pim(&prf, pim) != 0)
+		if (apply_pim(&prf, pim, 0) != 0) {
 			continue;
+		}
 #ifdef DEBUG
 		printf("\nTrying PRF algo %s (%d)\n", prf.name, prf.iteration_count);
 		printf("Salt: ");
@@ -596,7 +612,7 @@ create_volume(struct tcplay_opts *opts)
 		base_prf = opts->prf_algo;
 
 	outer_prf = *base_prf;
-	if (apply_pim(&outer_prf, opts->pim) != 0) {
+	if (apply_pim(&outer_prf, opts->pim, 1) != 0) {
 		tc_log(1, "A positive PIM for the outer volume requires a VeraCrypt PRF\n");
 		errno = EINVAL;
 		return -1;
@@ -607,7 +623,7 @@ create_volume(struct tcplay_opts *opts)
 		if (opts->h_prf_algo != NULL)
 			hidden_prf = *opts->h_prf_algo;
 
-		if (apply_pim(&hidden_prf, opts->h_pim) != 0) {
+		if (apply_pim(&hidden_prf, opts->h_pim, 1) != 0) {
 			tc_log(1, "A positive PIM for the hidden volume requires a VeraCrypt PRF\n");
 			errno = EINVAL;
 			return -1;
@@ -911,7 +927,8 @@ out:
 }
 
 struct tcplay_info *
-info_map_common(struct tcplay_opts *opts, char *passphrase_out)
+info_map_common(struct tcplay_opts *opts, char *passphrase_out,
+    int show_pim_warning)
 {
 	struct tchdr_enc *ehdr, *hehdr = NULL;
 	struct tcplay_info *info, *hinfo = NULL;
@@ -1153,9 +1170,17 @@ info_map_common(struct tcplay_opts *opts, char *passphrase_out)
 			}
 
 			if (hinfo) {
+				if (show_pim_warning) {
+					warn_low_pim(hinfo->iteration_count,
+					    hinfo->pbkdf_prf->iteration_count);
+				}
 				free_info(hinfo);
 				hinfo = NULL;
 			}
+		}
+		if (show_pim_warning) {
+			warn_low_pim(info->iteration_count,
+			    info->pbkdf_prf->iteration_count);
 		}
 		try_empty = 0;
         }
@@ -1205,7 +1230,7 @@ info_volume(struct tcplay_opts *opts)
 {
 	struct tcplay_info *info;
 
-	info = info_map_common(opts, NULL);
+	info = info_map_common(opts, NULL, 1);
 
 	if (info != NULL) {
 		if (opts->interactive)
@@ -1226,7 +1251,7 @@ map_volume(struct tcplay_opts *opts)
 	struct tcplay_info *info;
 	int error;
 
-	info = info_map_common(opts, NULL);
+	info = info_map_common(opts, NULL, 1);
 
 	if (info == NULL)
 		return -1;
@@ -1290,7 +1315,7 @@ modify_volume(struct tcplay_opts *opts)
 		n_newkeyfiles = opts->nkeyfiles;
 	}
 
-	info = info_map_common(opts, pass);
+	info = info_map_common(opts, pass, restore);
 	if (info == NULL)
 		goto out;
 
@@ -1305,7 +1330,7 @@ modify_volume(struct tcplay_opts *opts)
 	if (opts->new_prf_algo != NULL && !restore)
 		prf = *opts->new_prf_algo;
 	if ((change_pim && !supports_pim(&prf)) ||
-	    apply_pim(&prf, write_pim) != 0) {
+	    apply_pim(&prf, write_pim, !restore) != 0) {
 		tc_log(1, "This PIM setting requires a VeraCrypt PRF\n");
 		errno = EINVAL;
 		goto out;
