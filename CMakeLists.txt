@@ -1,8 +1,8 @@
 cmake_minimum_required (VERSION 3.5)
 
 project (tcplay)
-set (VERSION_MAJOR 3)
-set (VERSION_MINOR 3)
+set (VERSION_MAJOR 4)
+set (VERSION_MINOR 0)
 
 find_package (PkgConfig)
 include (CheckLibraryExists)
