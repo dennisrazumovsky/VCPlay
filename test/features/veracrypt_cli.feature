@@ -46,6 +46,7 @@ Feature: Command line info/map using VeraCrypt volumes
     Given I request information about volume test_sha512.vc using the following settings:
       | passphrase         | testtesttest       |
       | pim                | 485                |
+    Then I expect 0 low PIM warnings
     And I expect tcplay to report the following:
       | Cipher             | AES-256-XTS                                 |
       | PBKDF2 PRF         | SHA512-VC                                   |

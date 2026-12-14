@@ -51,6 +51,21 @@ Feature: Command line VeraCrypt volume creation
       | PBKDF2 iterations | 501000 |
       | Signature         | VERA  |
 
+  Scenario: Warn about a PIM below the VeraCrypt default
+    Given I create a volume tmpvol1 of size 1M with the following parameters:
+      | passphrase | testtest  |
+      | pbkdf_prf  | SHA512-VC |
+      | pim        | 484       |
+    Then I expect tcplay to succeed
+    And I expect 1 low PIM warning
+    When I request information about volume tmpvol1 using the following settings:
+      | passphrase | testtest |
+      | pim        | 484      |
+    Then I expect tcplay to succeed
+    And I expect 1 low PIM warning
+    And I expect tcplay to report the following:
+      | PBKDF2 iterations | 499000 |
+
   Scenario: Use the default hidden PIM when only the outer PIM is set
     Given I create a volume tmpvol1 of size 10M with the following parameters:
       | passphrase        | outer-volume-test-password  |
