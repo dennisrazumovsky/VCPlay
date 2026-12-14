@@ -245,10 +245,10 @@ Feature: Command line volume modification
     Given I create a volume tmpvol1 of size 10M with the following parameters:
       | passphrase | test      |
       | pbkdf_prf  | SHA512-VC |
-      | pim        | 7         |
+      | pim        | 486       |
     When I modify volume tmpvol1 using the following settings:
       | passphrase     | test      |
-      | pim            | 7         |
+      | pim            | 486       |
       | new_passphrase | new       |
       | new_keyfiles   | key.1     |
       | new_pbkdf_prf  | SHA256-VC |
@@ -256,54 +256,54 @@ Feature: Command line volume modification
     When I request information about volume tmpvol1 using the following settings:
       | passphrase | new   |
       | keyfiles   | key.1 |
-      | pim        | 7     |
+      | pim        | 486   |
     Then I expect vcplay to report the following:
       | PBKDF2 PRF        | SHA256-VC |
-      | PBKDF2 iterations | 22000     |
+      | PBKDF2 iterations | 501000    |
     When I corrupt sector 0 of volume tmpvol1
     And I modify volume tmpvol1 by restoring from the backup header using the following settings:
       | passphrase | new   |
       | keyfiles   | key.1 |
-      | pim        | 7     |
+      | pim        | 486   |
     Then I expect vcplay to succeed
     When I request information about volume tmpvol1 using the following settings:
       | passphrase | new   |
       | keyfiles   | key.1 |
-      | pim        | 7     |
+      | pim        | 486   |
     Then I expect vcplay to report the following:
       | PBKDF2 PRF        | SHA256-VC |
-      | PBKDF2 iterations | 22000     |
+      | PBKDF2 iterations | 501000    |
 
   Scenario Outline: Change the VeraCrypt PIM and keep or replace the passphrase
     Given I create a volume tmpvol1 of size 10M with the following parameters:
       | passphrase | test  |
       | keyfiles   | key.1 |
-      | pim        | 7     |
+      | pim        | 486   |
     When I modify volume tmpvol1 using the following settings:
       | passphrase     | test             |
       | keyfiles       | key.1            |
-      | pim            | 7                |
+      | pim            | 486              |
       | new_passphrase | <new_passphrase> |
-      | new_pim        | 13               |
+      | new_pim        | 487              |
     Then I expect vcplay to succeed
     When I request information about volume tmpvol1 using the following settings:
       | passphrase | <new_passphrase> |
       | keyfiles   | key.1            |
-      | pim        | 7                |
+      | pim        | 486              |
     Then I expect vcplay to fail
     When I request information about volume tmpvol1 using the following settings:
       | passphrase | <new_passphrase> |
       | keyfiles   | key.1            |
-      | pim        | 13               |
+      | pim        | 487              |
     Then I expect vcplay to report the following:
-      | PBKDF2 iterations | 28000 |
+      | PBKDF2 iterations | 502000 |
     When I request information about volume tmpvol1 using the following settings:
       | passphrase | <new_passphrase> |
       | keyfiles   | key.1            |
-      | pim        | 13               |
+      | pim        | 487              |
       | use_backup | yes              |
     Then I expect vcplay to report the following:
-      | PBKDF2 iterations | 28000 |
+      | PBKDF2 iterations | 502000 |
 
     Examples:
       | new_passphrase |
@@ -317,7 +317,7 @@ Feature: Command line volume modification
     When I modify volume tmpvol1 using the following settings:
       | passphrase    | test      |
       | new_pbkdf_prf | SHA512-VC |
-      | new_pim       | 7         |
+      | new_pim       | 486       |
     Then I expect vcplay to fail
     When I request information about volume tmpvol1 using the following settings:
       | passphrase | test |
