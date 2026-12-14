@@ -46,6 +46,7 @@ Feature: Command line info/map using VeraCrypt volumes
     Given I request information about volume test_sha512.vc using the following settings:
       | passphrase         | testtesttest       |
       | pim                | 485                |
+    Then I expect 0 low PIM warnings
     And I expect tcplay to report the following:
       | Cipher             | AES-256-XTS                                 |
       | PBKDF2 PRF         | SHA512-VC                                   |
@@ -120,7 +121,7 @@ Feature: Command line info/map using VeraCrypt volumes
       | passphrase_hidden | hidden-volume-test-password |
       | keyfiles_hidden   | key.1, key.2                |
       | protect_hidden    | yes                         |
-      | pim               | 7                           |
+      | pim               | 486                         |
     Then I expect tcplay to fail
     And I expect no mapping named tcplay_test
 
@@ -130,8 +131,8 @@ Feature: Command line info/map using VeraCrypt volumes
       | passphrase_hidden | hidden-volume-test-password |
       | keyfiles_hidden   | key.1, key.2                |
       | protect_hidden    | yes                         |
-      | pim               | 7                           |
-      | pim_hidden        | 13                          |
+      | pim               | 486                         |
+      | pim_hidden        | 487                         |
     Then I expect tcplay to succeed
     And I expect dmsetup to have the following tables:
       | name        | begin | end |
@@ -141,8 +142,8 @@ Feature: Command line info/map using VeraCrypt volumes
       | passphrase_hidden | hidden-volume-test-password |
       | keyfiles_hidden   | key.1, key.2                |
       | protect_hidden    | yes                         |
-      | pim               | 7                           |
-      | pim_hidden        | 13                          |
+      | pim               | 486                         |
+      | pim_hidden        | 487                         |
     Then I expect tcplay to succeed
     And I expect tcplay to report the following:
       | Volume size | 256 sectors |
@@ -160,5 +161,5 @@ Feature: Command line info/map using VeraCrypt volumes
 
     Examples:
       | volume | pim | pim_hidden |
-      | hidden | 7   | 7          |
-      | outer  | 13  | 13         |
+      | hidden | 486 | 486        |
+      | outer  | 487 | 487        |
