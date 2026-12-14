@@ -52,7 +52,6 @@
 #define FLAG_LONG_MOD_TO_FILE	0xff40
 #define FLAG_LONG_USE_HDR_FILE	0xfe01
 #define FLAG_LONG_USE_HHDR_FILE	0xfe02
-#define FLAG_LONG_PIM		0xfe03
 #define FLAG_LONG_PIM_HIDDEN	0xfe04
 #define FLAG_LONG_NEW_PIM	0xfe05
 #define FLAG_LONG_NO_RETRIES	0xfabc
@@ -71,24 +70,27 @@ void
 usage(void)
 {
 	fprintf(stderr,
-	    "usage: tcplay -c -d device [--pim=N] [-g [--pim-hidden=N]] [-z] [-w]\n"
+	    "usage: tcplay -c -d device [-P [N] | --pim[=N]] [-g [--pim-hidden=N]] [-z] [-w]\n"
 	    "              [-a pbkdf_hash] [-b cipher]\n"
 	    "              [-f keyfile_hidden] [-k keyfile] [-x pbkdf_hash] [-y cipher]\n"
 	    "       tcplay -i -d device [-e [--pim-hidden=N]] [-p] [-f keyfile_hidden] [-k keyfile]\n"
-	    "              [-s system_device] [--fde] [--pim=N] [--use-backup]\n"
+	    "              [-s system_device] [--fde] [-P [N] | --pim[=N]] [--use-backup]\n"
 	    "              [--use-hdr-file=hdr_file] [--use-hidden-hdr-file=hdr_file]\n"
 	    "       tcplay -m mapping -d device [-e [--pim-hidden=N]] [-p] [-f keyfile_hidden] [-k keyfile]\n"
-	    "              [-s system_device] [--fde] [--pim=N] [--use-backup] [--allow-trim]\n"
+	    "              [-s system_device] [--fde] [-P [N] | --pim[=N]] [--use-backup] [--allow-trim]\n"
 	    "              [--use-hdr-file=hdr_file] [--use-hidden-hdr-file=hdr_file]\n"
-	    "       tcplay --modify -d device [--pim=N] [--new-pim=N] [-k keyfile]\n"
+	    "       tcplay --modify -d device [-P [N] | --pim[=N]] [--new-pim=N] [-k keyfile]\n"
 	    "              [--new-keyfile=keyfile] [--new-pbkdf-prf=pbkdf_hash]\n"
 	    "              [-s system_device] [--fde]\n"
 	    "              [--use-backup] [--save-hdr-backup=hdr_file] [-w]\n"
 	    "              [--use-hdr-file=hdr_file] [--use-hidden-hdr-file=hdr_file]\n"
-	    "       tcplay --modify -d device [--pim=N] [-k keyfile] --restore-from-backup-hdr [-w]\n"
+	    "       tcplay --modify -d device [-P [N] | --pim[=N]] [-k keyfile] --restore-from-backup-hdr [-w]\n"
 	    "       tcplay -j mapping\n"
 	    "       tcplay -u mapping\n"
 	    "       tcplay -h | -v\n"
+	    "\n"
+	    "With -P, --pim, or --pim=, the PIM is requested before the passphrase.\n"
+	    "Input is hidden. An empty line selects the default PIM (0).\n"
 	    "\n"
 	    "Valid commands are:\n"
 	    " -c, --create\n"
@@ -119,7 +121,7 @@ usage(void)
 	    "\t To see valid options, specify '-b help'.\n"
 	    " -g, --hidden\n"
 	    "\t Specifies that the newly created volume will contain a hidden volume.\n"
-	    " --pim=N\n"
+	    " -P [N], --pim[=N]\n"
 	    "\t Sets the VeraCrypt PIM for the new volume. With --hidden, it applies\n"
 	    "\t to the outer volume. Zero (the default) uses the standard iteration count.\n"
 	    " --pim-hidden=N\n"
@@ -142,7 +144,7 @@ usage(void)
 	    "\t testing.\n"
 	    "\n"
 	    "Valid options for --modify are:\n"
-	    " --pim=N\n"
+	    " -P [N], --pim[=N]\n"
 	    "\t Opens the source header with the current VeraCrypt PIM.\n"
 	    " --new-pim=N\n"
 	    "\t Changes the PIM for both headers, or just the copy saved to a file.\n"
@@ -185,7 +187,7 @@ usage(void)
 	    "\t the header files on disk.\n"
 	    "\n"
 	    "Valid options for --info and --map are:\n"
-	    " --pim=N\n"
+	    " -P [N], --pim[=N]\n"
 	    "\t Sets the VeraCrypt Personal Iterations Multiplier for a non-system\n"
 	    "\t volume. Zero (the default) uses the standard PBKDF2 iteration count.\n"
 	    " -e, --protect-hidden\n"
@@ -241,7 +243,8 @@ static struct option longopts[] = {
 	{ "protect-hidden",	no_argument,		NULL, 'e' },
 	{ "device",		required_argument,	NULL, 'd' },
 	{ "prompt-passphrase",	no_argument,		NULL, 'p' },
-	{ "pim",		required_argument,	NULL, FLAG_LONG_PIM },
+	/* --pim accepts a number. An empty or omitted value prompts for it. */
+	{ "pim",		optional_argument,	NULL, 'P' },
 	{ "pim-hidden",		required_argument,	NULL, FLAG_LONG_PIM_HIDDEN },
 	{ "new-pim",		required_argument,	NULL, FLAG_LONG_NEW_PIM },
 	{ "system-encryption",	required_argument,	NULL, 's' },
@@ -277,7 +280,7 @@ main(int argc, char *argv[])
 {
 	struct tcplay_opts *opts;
 	int ch, error;
-	long arg_pim = -1;
+	int has_pim_option = 0;
 	int info_vol = 0, map_vol = 0,
 	    unmap_vol = 0, info_map = 0,
 	    create_vol = 0, modify_vol = 0;
@@ -298,7 +301,7 @@ main(int argc, char *argv[])
 
 	opts->interactive = 1;
 
-	while ((ch = getopt_long(argc, argv, "a:b:cd:ef:ghij:k:m:ps:tu:vwx:y:z",
+	while ((ch = getopt_long(argc, argv, "a:b:cd:ef:ghij:k:m:pPs:tu:vwx:y:z",
 	    longopts, NULL)) != -1) {
 		switch(ch) {
 		case 'a':
@@ -409,24 +412,42 @@ main(int argc, char *argv[])
 		case FLAG_LONG_FDE:
 			opts->flags |= TC_FLAG_FDE;
 			break;
-		case FLAG_LONG_PIM:
+		case 'P':
 		case FLAG_LONG_PIM_HIDDEN:
 		case FLAG_LONG_NEW_PIM: {
-			char *end;
-
-			arg_pim = strtol(optarg, &end, 10);
-			if (*optarg < '0' || *optarg > '9' || *end != '\0' ||
-			    arg_pim > MAX_PIM_VALUE) {
-				fprintf(stderr, "PIM must be a decimal integer between 0 and %d.\n",
-				    MAX_PIM_VALUE);
+			int pim;
+			has_pim_option = 1;
+			/*
+			 * getopt_long() reads the number in --pim=7. With -P 7 or
+			 * --pim 7, the number is the next argument. With -P -p,
+			 * the -p is a separate option.
+			 *
+			 * With a bare -P or --pim, or an empty --pim=, tcplay stores -1
+			 * so it can ask for the PIM after checking the command line.
+			 * An explicit 0 selects the default PIM without a prompt.
+			 */
+			if (ch == 'P') {
+				if (optarg == NULL && optind < argc && argv[optind][0] != '-') {
+					optarg = argv[optind++];
+				}
+				if (optarg == NULL || *optarg == '\0') {
+					opts->pim = -1;
+					break;
+				}
+			}
+			/*
+			 * Check the PIM supplied on the command line. A result of -1
+			 * stops the command before any passphrase prompt.
+			 */
+			if ((pim = get_pim(optarg)) < 0) {
 				return EXIT_FAILURE;
 			}
 			if (ch == FLAG_LONG_PIM_HIDDEN)
-				opts->h_pim = (int)arg_pim;
+				opts->h_pim = pim;
 			else if (ch == FLAG_LONG_NEW_PIM)
-				opts->new_pim = (int)arg_pim;
+				opts->new_pim = pim;
 			else
-				opts->pim = (int)arg_pim;
+				opts->pim = pim;
 			break;
 		}
 		case FLAG_LONG_USE_BACKUP:
@@ -487,7 +508,7 @@ main(int argc, char *argv[])
 	if (!(((map_vol || info_vol || create_vol || modify_vol) && opts->dev != NULL) ||
 	    ((unmap_vol || info_map) && opts->map_name != NULL)) ||
 	    (TC_FLAG_SET(opts->flags, SYS) && TC_FLAG_SET(opts->flags, FDE)) ||
-	    (arg_pim >= 0 && !map_vol && !info_vol && !modify_vol &&
+	    (has_pim_option && !map_vol && !info_vol && !modify_vol &&
 	    (!create_vol || TC_FLAG_SET(opts->flags, SYS) || TC_FLAG_SET(opts->flags, FDE))) ||
 	    (modify_vol && opts->h_pim >= 0) ||
 	    (!modify_vol && opts->new_pim >= 0) ||
@@ -505,6 +526,17 @@ main(int argc, char *argv[])
 	    (!(opts->protect_hidden || create_vol) && opts->n_hkeyfiles > 0)) {
 		usage();
 		/* NOT REACHED */
+	}
+
+	/*
+	 * A value of -1 requests a PIM prompt before the passphrase. If input
+	 * closes or cannot be read, the command stops here.
+	 */
+	if (opts->pim < 0) {
+		opts->pim = get_pim(NULL);
+		if (opts->pim < 0) {
+			return EXIT_FAILURE;
+		}
 	}
 
 	/* Create a new volume */
