@@ -310,6 +310,41 @@ Feature: Command line volume modification
       | test           |
       | changed        |
 
+  Scenario: Warn when lowering the PIM of outer and hidden VeraCrypt volumes
+    Given I create a volume tmpvol1 of size 10M with the following parameters:
+      | passphrase        | outer-volume-test-password  |
+      | pbkdf_prf         | SHA512-VC                   |
+      | pim               | 486                         |
+      | create_hidden     | yes                         |
+      | hidden_mb         | 2                           |
+      | passphrase_hidden | hidden-volume-test-password |
+      | pim_hidden        | 487                         |
+    Then I expect vcplay to succeed
+    When I modify volume tmpvol1 using the following settings:
+      | passphrase     | outer-volume-test-password |
+      | new_passphrase | outer-volume-test-password |
+      | pim            | 486                        |
+      | new_pim        | 484                        |
+    Then I expect vcplay to succeed
+    And I expect 1 low PIM warning
+    When I modify volume tmpvol1 using the following settings:
+      | passphrase     | hidden-volume-test-password |
+      | new_passphrase | hidden-volume-test-password |
+      | pim            | 487                         |
+      | new_pim        | 483                         |
+    Then I expect vcplay to succeed
+    And I expect 1 low PIM warning
+    When I request information about volume tmpvol1 using the following settings:
+      | passphrase | outer-volume-test-password |
+      | pim        | 484                        |
+    Then I expect vcplay to report the following:
+      | PBKDF2 iterations | 499000 |
+    When I request information about volume tmpvol1 using the following settings:
+      | passphrase | hidden-volume-test-password |
+      | pim        | 483                         |
+    Then I expect vcplay to report the following:
+      | PBKDF2 iterations | 498000 |
+
   Scenario: Reject a new PIM on a TrueCrypt volume even when a VeraCrypt PRF is requested
     Given I create a volume tmpvol1 of size 10M with the following parameters:
       | passphrase | test   |
