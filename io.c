@@ -566,11 +566,17 @@ read_passphrase(const char *prompt, char *pass, size_t passlen, size_t bufsz, ti
 		}
 	}
 
-	n = read(fd, pass, bufsz-1);
-	if (n > 0) {
-		pass[n-1] = '\0'; /* Strip trailing \n */
-	} else {
+	/* Stop at the end of this reply so the next one stays available. */
+	size_t length = 0;
+	char c;
+	while ((n = read(fd, &c, 1)) == 1 && c != '\n') {
+		if (length < bufsz - 1) {
+			pass[length++] = c;
+		}
+	}
+	if (n < 0 || (n == 0 && length == 0)) {
 		r = EIO;
+		goto out;
 	}
 
 	/* Warn about passphrase trimming */
