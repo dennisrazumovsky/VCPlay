@@ -1,5 +1,16 @@
 require 'rspec/expectations'
 require 'expect'
+require 'tempfile'
+
+def run_vcplay_with_stderr(&interact)
+  Tempfile.create do |stderr|
+    IO.popen("#{@vcplay} #{@args.join(' ')}", 'r+', err: stderr, &interact)
+    @error = ($? != 0)
+    stderr.rewind
+    @vcplay_stderr = stderr.read
+    $stderr.write(@vcplay_stderr)
+  end
+end
 
 
 Given /^I corrupt sectors ([^\s]+) to ([^\s]+) of volume ([^\s]+)$/ do |first,last,vol|
@@ -101,7 +112,7 @@ Given /^I create a volume ([^\s]+) of size (\d+)M with the following parameters:
 
   @files_to_delete << "volumes/#{vol}"
 
-  IO.popen("#{@vcplay} #{@args.join(' ')}", mode='r+') do |vcplay_io|
+  run_vcplay_with_stderr do |vcplay_io|
     next unless vcplay_io.expect(/Passphrase/, 10)
     vcplay_io.write("#{s['passphrase']}\n")
 
@@ -128,7 +139,6 @@ Given /^I create a volume ([^\s]+) of size (\d+)M with the following parameters:
     vcplay_io.close_write
     vcplay_io.read
   end
-  @error = ($? != 0)
 end
 
 
@@ -162,7 +172,7 @@ Given /^I request information about volume ([^\s]+) using the following settings
 
   @info = {}
 
-  IO.popen("#{@vcplay} #{@args.join(' ')}", mode='r+') do |vcplay_io|
+  run_vcplay_with_stderr do |vcplay_io|
     unless ParseHelper.is_yes(s['prompt_skipped'])
       vcplay_io.expect /Passphrase:/, 60 do
         vcplay_io.write("#{s['passphrase']}\n")
@@ -180,7 +190,6 @@ Given /^I request information about volume ([^\s]+) using the following settings
       end
     end
   end
-  @error = ($? != 0)
 end
 
 
@@ -226,7 +235,7 @@ Given /^I modify volume ([^\s]+) using the following settings:$/ do |vol,setting
   s['new_passphrase'] ||= ''
   new_passphrase_prompt = nil
 
-  IO.popen("#{@vcplay} #{@args.join(' ')}", mode='r+') do |vcplay_io|
+  run_vcplay_with_stderr do |vcplay_io|
     unless ParseHelper.is_yes(s['prompt_skipped'])
       vcplay_io.expect /Passphrase:/, 60 do
         vcplay_io.write("#{s['passphrase']}\n")
@@ -243,7 +252,6 @@ Given /^I modify volume ([^\s]+) using the following settings:$/ do |vol,setting
     vcplay_io.close_write
     vcplay_io.read
   end
-  @error = ($? != 0)
   new_passphrase_prompt.should_not be_nil unless @error
 end
 
@@ -384,6 +392,11 @@ Then %r{^I expect valid checksums in both AES-256-XTS/SHA512-VC headers of volum
       stored_crc.should eq(expected_crc), "Incorrect CRC32 in the #{name} volume header"
     end
   end
+end
+
+Then /^I expect (\d+) low PIM warnings?$/ do |count|
+  warning = "Warning: This PIM provides less protection against password guessing than the default setting."
+  @vcplay_stderr.each_line.count { |line| line.chomp == warning }.should == count.to_i
 end
 
 Then /^I expect vcplay to succeed$/ do

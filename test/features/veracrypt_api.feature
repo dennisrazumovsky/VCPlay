@@ -7,8 +7,8 @@ Feature: VeraCrypt hidden volume protection with the API
       | passphrase_hidden | hidden-volume-test-password |
       | keyfiles_hidden   | key.1, key.2                |
       | protect_hidden    | yes                         |
-      | pim               | 7                           |
-      | pim_hidden        | 13                          |
+      | pim               | 486                         |
+      | pim_hidden        | 487                         |
     Then I expect vcplay to succeed
     When I request information about mapped volume vcplay_test with the API
     Then I expect vcplay to report the following:
@@ -20,7 +20,7 @@ Feature: VeraCrypt hidden volume protection with the API
       | passphrase_hidden | hidden-volume-test-password |
       | keyfiles_hidden   | key.1, key.2                |
       | protect_hidden    | yes                         |
-      | pim               | 7                           |
-      | pim_hidden        | 7                           |
+      | pim               | 486                         |
+      | pim_hidden        | 486                         |
     Then I expect vcplay to fail
     And I expect no mapping named vcplay_test

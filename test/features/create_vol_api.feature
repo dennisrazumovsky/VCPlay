@@ -107,47 +107,47 @@ Feature: API volume creation
       | passphrase        | outer-volume-test-password      |
       | keyfiles          | key.1                           |
       | pbkdf_prf         | SHA512-VC                       |
-      | pim               | 7                               |
+      | pim               | 486                             |
       | create_hidden     | yes                             |
       | hidden_mb         | 2                               |
       | passphrase_hidden | hidden-volume-test-password     |
       | keyfiles_hidden   | key.1, key.2                    |
       | cipher_hidden     | AES-256-XTS,SERPENT-256-XTS     |
-      | pim_hidden        | 13                              |
+      | pim_hidden        | 487                             |
     Then I expect vcplay to succeed
     When I request information about volume tmpvol1 using the following settings:
       | passphrase | outer-volume-test-password |
       | keyfiles   | key.1                      |
-      | pim        | 7                          |
+      | pim        | 486                        |
     Then I expect vcplay to report the following:
-      | PBKDF2 iterations | 22000         |
+      | PBKDF2 iterations | 501000        |
       | Volume size       | 19968 sectors |
     When I request information about volume tmpvol1 using the following settings:
       | passphrase | hidden-volume-test-password |
       | keyfiles   | key.1, key.2                |
-      | pim        | 13                          |
+      | pim        | 487                         |
     Then I expect vcplay to report the following:
-      | PBKDF2 iterations | 28000                       |
+      | PBKDF2 iterations | 502000                      |
       | Cipher            | AES-256-XTS,SERPENT-256-XTS |
       | Volume size       | 4096 sectors                |
     When I request information about volume tmpvol1 using the following settings:
       | passphrase | outer-volume-test-password |
       | keyfiles   | key.1                      |
-      | pim        | 7                          |
+      | pim        | 486                        |
       | use_backup | yes                        |
     Then I expect vcplay to report the following:
-      | PBKDF2 iterations | 22000         |
+      | PBKDF2 iterations | 501000        |
       | Volume size       | 19968 sectors |
     When I request information about volume tmpvol1 using the following settings:
       | passphrase | hidden-volume-test-password |
       | keyfiles   | key.1, key.2                |
-      | pim        | 13                          |
+      | pim        | 487                         |
       | use_backup | yes                         |
     Then I expect vcplay to report the following:
-      | PBKDF2 iterations | 28000        |
+      | PBKDF2 iterations | 502000       |
       | Volume size       | 4096 sectors |
     When I request information about volume tmpvol1 using the following settings:
       | passphrase | hidden-volume-test-password |
       | keyfiles   | key.1, key.2                |
-      | pim        | 7                           |
+      | pim        | 486                         |
     Then I expect vcplay to fail
