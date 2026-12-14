@@ -256,6 +256,7 @@ int get_disk_info(const char *dev, disksz_t *blocks, size_t *bsize);
 int write_to_disk(const char *dev, off_t offset, size_t blksz, void *mem,
     size_t bytes);
 int write_to_file(const char *file, void *mem, size_t bytes);
+int get_pim(const char *value);
 int read_passphrase(const char *prompt, char *pass, size_t passlen,
     size_t bufsz, time_t timeout);
 float get_random_read_progress(void);
