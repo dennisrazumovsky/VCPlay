@@ -44,7 +44,7 @@ decrypts data directly in the operating system’s kernel, taking full advantage
 of hardware acceleration and avoiding FUSE overhead.
 
 VCPlay exposes unlocked volumes as block devices through the kernel’s device
-mapper, using `dm-crypt` or its DragonFly BSD counterpart, `dm_target_crypt`.
+mapper, using dm-crypt or its DragonFly BSD counterpart, dm_target_crypt.
 
 It is based solely on the documentation available on the TrueCrypt website,
 many hours of trial and error and the output of the Linux' TrueCrypt client.
