@@ -698,7 +698,7 @@ vc_api_task_do(vc_api_task task)
 			errno = EINVAL;
 			return r;
 		}
-		if ((task->last_info = info_map_common(opts, NULL)) == NULL) {
+		if ((task->last_info = info_map_common(opts, NULL, 1)) == NULL) {
 			r = VC_ERR;
 		}
 		break;
