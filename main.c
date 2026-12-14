@@ -36,6 +36,7 @@
 #include <string.h>
 #include <signal.h>
 #include <time.h>
+#include <unistd.h>
 
 #include "tcplay.h"
 
@@ -526,6 +527,14 @@ main(int argc, char *argv[])
 	    (!(opts->protect_hidden || create_vol) && opts->n_hkeyfiles > 0)) {
 		usage();
 		/* NOT REACHED */
+	}
+
+	/*
+	 * A launcher can leave Ctrl+C disabled. Restore it for --map in the
+	 * foreground so the passphrase and PIM check can be interrupted.
+	 */
+	if (map_vol && tcgetpgrp(STDIN_FILENO) == getpgrp()) {
+		signal(SIGINT, SIG_DFL);
 	}
 
 	/*
