@@ -1,3 +1,41 @@
+2026-12-14 Version 4.0 - Dennis Razumovsky <jpy95dg6@anonaddy.com>
+
+ * vcplay and libvcplay can now open and create VeraCrypt volumes with
+   a custom PIM when the volume uses PBKDF2. Outer and hidden volumes
+   can have separate PIMs, and hidden volume protection accepts both.
+
+ * With -P or --pim and no number, vcplay asks for the PIM before the
+   password and hides the input. Pressing Enter on an empty line uses
+   the default.
+
+ * The PIM can now be changed or reset without re-encrypting the data.
+   Changing the password, keyfiles, or hash keeps the current PIM
+   unless a new one is supplied. Header recovery uses the backup's
+   PIM, whether the backup is on the volume or in a file.
+
+ * vcplay warns when the chosen PIM offers less protection against
+   password guessing than the default for the volume's hash.
+
+ * Ctrl+C can now stop the password check during a volume unlock in
+   the foreground. If an unlock fails, the error message mentions
+   that the volume may be unencrypted.
+
+ * The fork is now called VCPlay. The vcplay command and libvcplay
+   library can be installed alongside tc-play. The C API uses the
+   vc_api_* prefix.
+
+ * Fixed hidden volume protection for TrueCrypt and VeraCrypt. The
+   outer mapping now ends just before the hidden data starts.
+
+ * Fixed a checksum that could keep VeraCrypt from opening a volume
+   converted from TrueCrypt.
+
+ * Fixed header recovery for some password and keyfile combinations
+   and a memory leak when modifying a volume.
+
+ * Fixed the build with CMake 4 and updated the tests for Ruby 3.
+
+
 2020-03-02 Version 3.3 - Alex Hornung <alex@alexhornung.com>
 
  * Add new --prompt-passphrase option to reduce unlock time when both a
@@ -105,4 +143,3 @@ me know! Thanks to all the bug reporters as well.
    their standard header files.
 
  * Fixed typos
-

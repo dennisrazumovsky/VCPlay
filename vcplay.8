@@ -39,7 +39,7 @@
 .Nm
 .Fl c
 .Fl d Ar device
-.Op Fl -pim Ar number
+.Op Fl P Oo Ar number Oc | Fl -pim Ns Op = Ns Ar number
 .Op Fl g Op Fl -pim-hidden Ar number
 .Op Fl z
 .Op Fl w
@@ -52,7 +52,7 @@
 .Nm
 .Fl i
 .Fl d Ar device
-.Op Fl -pim Ar number
+.Op Fl P Oo Ar number Oc | Fl -pim Ns Op = Ns Ar number
 .Op Fl e Op Fl -pim-hidden Ar number
 .Op Fl p
 .Op Fl f Ar keyfile_hidden
@@ -67,7 +67,7 @@
 .Nm
 .Fl m Ar mapping
 .Fl d Ar device
-.Op Fl -pim Ar number
+.Op Fl P Oo Ar number Oc | Fl -pim Ns Op = Ns Ar number
 .Op Fl e Op Fl -pim-hidden Ar number
 .Op Fl p
 .Op Fl f Ar keyfile_hidden
@@ -81,7 +81,7 @@
 .Nm
 .Fl -modify
 .Fl d Ar device
-.Op Fl -pim Ar number
+.Op Fl P Oo Ar number Oc | Fl -pim Ns Op = Ns Ar number
 .Op Fl -new-pim Ar number
 .Op Fl k Ar keyfile
 .Op Fl -new-keyfile Ar new_keyfile
@@ -96,7 +96,7 @@
 .Nm
 .Fl -modify
 .Fl d Ar device
-.Op Fl -pim Ar number
+.Op Fl P Oo Ar number Oc | Fl -pim Ns Op = Ns Ar number
 .Op Fl k Ar keyfile
 .Fl -restore-from-backup-hdr
 .Op Fl w
@@ -185,11 +185,28 @@ keyfiles will be used.
 .Pp
 The following options specify the VeraCrypt PIM.
 .Bl -tag -width indent
-.It Fl -pim Ns = Ns Ar number
+.It Fl P Oo Ar number Oc , Fl -pim Ns Op = Ns Ar number
 Specifies the Personal Iterations Multiplier (PIM) for the volume being
 created or opened, including a hidden volume opened directly.
 When creating or protecting a hidden volume, this option applies to the outer volume.
 The value is a decimal integer from 0 to 2147468.
+With
+.Fl P ,
+any value is given as the next argument.
+With
+.Fl -pim ,
+the value can follow an equals sign or a space.
+With a bare
+.Fl P
+or
+.Fl -pim ,
+or with an empty
+.Fl -pim= ,
+the PIM is requested before the passphrase.
+Input is hidden.
+An empty line selects zero.
+Invalid input repeats the prompt.
+End-of-file at the prompt causes the command to fail.
 Zero or an omitted option uses the standard iteration count for the selected PBKDF2 PRF.
 A positive PIM applies to non-system VeraCrypt volumes and sets the iteration
 count to 15,000 plus 1,000 times the PIM.

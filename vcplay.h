@@ -40,6 +40,8 @@
 #define VC_SIG			"VERA"
 #define VC_MIN_VER		0x0b01	/* 01 0b on disk, read as little-endian */
 #define MAX_PASSSZ		64
+#define DEFAULT_PIM_VALUE	485	/* Equivalent to 500,000 PBKDF2 iterations. */
+#define PIM_ITERATIONS(pim)	(15000 + (pim) * 1000)
 #define MAX_PIM_VALUE		2147468	/* VeraCrypt limit for a signed 32-bit iteration count */
 #define PASS_BUFSZ		256
 #define KPOOL_SZ		64
@@ -258,6 +260,7 @@ int get_disk_info(const char *dev, disksz_t *blocks, size_t *bsize);
 int write_to_disk(const char *dev, off_t offset, size_t blksz, void *mem,
     size_t bytes);
 int write_to_file(const char *file, void *mem, size_t bytes);
+int get_pim(const char *value);
 int read_passphrase(const char *prompt, char *pass, size_t passlen,
     size_t bufsz, time_t timeout);
 float get_random_read_progress(void);
@@ -318,7 +321,7 @@ void print_info(struct vcplay_info *info);
 int adjust_info(struct vcplay_info *info, struct vcplay_info *hinfo);
 int create_volume(struct vcplay_opts *opts);
 struct vcplay_info *info_map_common(struct vcplay_opts *opts,
-    char *passphrase_out);
+    char *passphrase_out, int show_pim_warning);
 int info_mapped_volume(struct vcplay_opts *opts);
 int info_volume(struct vcplay_opts *opts);
 int map_volume(struct vcplay_opts *opts);

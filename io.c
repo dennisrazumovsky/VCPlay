@@ -390,29 +390,30 @@ static void sigint_termios(int sa)
 	exit(sa);
 }
 
-int
-read_passphrase(const char *prompt, char *pass, size_t passlen, size_t bufsz, time_t timeout)
+/*
+ * Shows a prompt for a PIM or passphrase. On a terminal, it hides what
+ * is typed and saves the previous Ctrl+C handler for later.
+ * Returns 1 for terminal input, 0 for other input, or -1 on error.
+ */
+static int
+begin_hidden_input(const char *prompt, struct sigaction *old_act)
 {
 	struct termios termios_new;
-	struct timeval to;
-	fd_set fds;
-	ssize_t n;
-	int fd = STDIN_FILENO, r = 0, nready;
-	struct sigaction act, old_act;
+	struct sigaction act;
+	int fd = STDIN_FILENO;
 	int is_tty = isatty(fd);
 
-	if (is_tty == 0)
+	if (is_tty == 0) {
 		errno = 0;
-
-	memset(pass, 0, bufsz);
-
-	printf("%s", prompt);
-	fflush(stdout);
+	}
 
 	/* If input is being provided by something which is not a terminal, don't
 	 * change the settings. */
 	if (is_tty) {
-		tcgetattr(fd, &termios_old);
+		/* Save these settings so the terminal can be restored later. */
+		if (tcgetattr(fd, &termios_old) == -1) {
+			return -1;
+		}
 		memcpy(&termios_new, &termios_old, sizeof(termios_new));
 		termios_new.c_lflag &= ~ECHO;
 
@@ -421,9 +422,135 @@ read_passphrase(const char *prompt, char *pass, size_t passlen, size_t bufsz, ti
 		sigemptyset(&act.sa_mask);
 
 		tty_fd = fd;
-		sigaction(SIGINT, &act, &old_act);
+		/* Ctrl+C must restore the terminal when a prompt is canceled. */
+		if (sigaction(SIGINT, &act, old_act) == -1) {
+			return -1;
+		}
 
-		tcsetattr(fd, TCSAFLUSH, &termios_new);
+		if (tcsetattr(fd, TCSAFLUSH, &termios_new) == -1) {
+			/* Put the old Ctrl+C handler back if hiding input fails. */
+			sigaction(SIGINT, old_act, NULL);
+			return -1;
+		}
+	}
+
+	fputs(prompt, stdout);
+	fflush(stdout);
+	return is_tty;
+}
+
+/*
+ * After a terminal prompt, restores the previous settings and Ctrl+C
+ * handler and moves the cursor to the next line.
+ * Unread keystrokes are cleared so the next prompt starts fresh.
+ * With a pipe, the remaining input stays available for the next read.
+ */
+static void
+end_hidden_input(int is_tty, const struct sigaction *old_act)
+{
+	if (is_tty) {
+		tcsetattr(STDIN_FILENO, TCSAFLUSH, &termios_old);
+		putchar('\n');
+		sigaction(SIGINT, old_act, NULL);
+	}
+}
+
+/*
+ * Appends a digit to the PIM built so far. Adding '3' to 12 gives 123.
+ * Returns -1 if the input is invalid or the result exceeds the limit.
+ */
+static int
+pim_add_digit(int pim, char c)
+{
+	if (pim < 0 || c < '0' || c > '9') {
+		return -1;
+	}
+	pim = pim * 10 + (c - '0');
+	if (pim > MAX_PIM_VALUE) {
+		return -1;
+	}
+	return pim;
+}
+
+/*
+ * Reads a PIM from the command line or prompts when value is NULL.
+ * Enter on an empty line selects the default PIM. A mistyped number
+ * brings up the prompt again. Returns the PIM, or -1 if an argument
+ * is invalid or the input cannot be read.
+ */
+int
+get_pim(const char *value)
+{
+	struct sigaction old_act;
+	int pim, is_tty;
+	ssize_t n;
+	char c;
+
+	/* Start from zero on each attempt, including a retry at the prompt. */
+	do {
+		pim = 0;
+		/* A value from the command line can be checked immediately. */
+		if (value != NULL) {
+			/* An empty argument is invalid. Zero must be explicit here. */
+			if (*value == '\0') {
+				pim = -1;
+			}
+			/* Check each digit until the number becomes invalid or ends. */
+			while (*value != '\0' && pim >= 0) {
+				pim = pim_add_digit(pim, *value++);
+			}
+		} else {
+			/* With no value, prompt for the PIM with terminal echo off. */
+			is_tty = begin_hidden_input("PIM: ", &old_act);
+			if (is_tty < 0) {
+				/* A terminal setup error prevents hidden input. */
+				perror("Could not read PIM");
+				return -1;
+			}
+			/*
+			 * Read the whole line even after a typo so a retry starts
+			 * fresh. With a pipe, the following password stays available
+			 * for the next read.
+			 */
+			while ((n = read(STDIN_FILENO, &c, 1)) == 1 && c != '\n') {
+				pim = pim_add_digit(pim, c);
+			}
+			end_hidden_input(is_tty, &old_act);
+			if (n != 1) {
+				/* A closed input or read error ends the request. */
+				fprintf(stderr, "Could not read PIM.\n");
+				return -1;
+			}
+		}
+		/* An empty reply leaves zero, the default PIM. */
+		if (pim >= 0) {
+			return pim;
+		}
+		/* A bad reply can be retried. A bad argument fails the command. */
+		fprintf(stderr, "PIM must be a decimal integer between 0 and %d.\n",
+		    MAX_PIM_VALUE);
+	} while (value == NULL);
+
+	return -1;
+}
+
+int
+read_passphrase(const char *prompt, char *pass, size_t passlen, size_t bufsz, time_t timeout)
+{
+	struct timeval to;
+	fd_set fds;
+	ssize_t n;
+	int fd = STDIN_FILENO, r = 0, nready, is_tty;
+	struct sigaction old_act;
+
+	memset(pass, 0, bufsz);
+	is_tty = begin_hidden_input(prompt, &old_act);
+	if (is_tty < 0) {
+		/*
+		 * Return the terminal setup error so the caller can stop the
+		 * operation before a passphrase is read.
+		 */
+		return errno;
 	}
 
 	if (timeout > 0) {
@@ -439,11 +566,17 @@ read_passphrase(const char *prompt, char *pass, size_t passlen, size_t bufsz, ti
 		}
 	}
 
-	n = read(fd, pass, bufsz-1);
-	if (n > 0) {
-		pass[n-1] = '\0'; /* Strip trailing \n */
-	} else {
+	/* Stop at the end of this reply so the next one stays available. */
+	size_t length = 0;
+	char c;
+	while ((n = read(fd, &c, 1)) == 1 && c != '\n') {
+		if (length < bufsz - 1) {
+			pass[length++] = c;
+		}
+	}
+	if (n < 0 || (n == 0 && length == 0)) {
 		r = EIO;
+		goto out;
 	}
 
 	/* Warn about passphrase trimming */
@@ -455,12 +588,6 @@ read_passphrase(const char *prompt, char *pass, size_t passlen, size_t bufsz, ti
 	pass[passlen] = '\0';
 
 out:
-	if (is_tty) {
-		tcsetattr(fd, TCSAFLUSH, &termios_old);
-		putchar('\n');
-
-		sigaction(SIGINT, &old_act, NULL);
-	}
-
+	end_hidden_input(is_tty, &old_act);
 	return r;
 }

@@ -1,8 +1,8 @@
 cmake_minimum_required (VERSION 3.5)
 
 project (VCPlay)
-set (VERSION_MAJOR 3)
-set (VERSION_MINOR 3)
+set (VERSION_MAJOR 4)
+set (VERSION_MINOR 0)
 
 find_package (PkgConfig)
 include (CheckLibraryExists)
@@ -153,4 +153,3 @@ include(CPack)
 cpack_add_component(bin DISPLAY_NAME bin REQUIRED INSTALL_TYPES all)
 cpack_add_component(lib DISPLAY_NAME lib REQUIRED INSTALL_TYPES all)
 cpack_add_component(lib-dev DISPLAY_NAME lib-dev REQUIRED INSTALL_TYPES all DEPENDS lib)
-
