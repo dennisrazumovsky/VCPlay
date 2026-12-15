@@ -1,10 +1,11 @@
+# VCPlay
+
 VCPlay is an enhanced fork of [tc-play](https://github.com/bwalex/tc-play),
 built on [Alex Hornung](https://github.com/bwalex)’s original codebase.
 It supports a wider range of VeraCrypt volumes and improves
 hidden volume protection.
 
-Acknowledgments
-==========
+## Acknowledgments
 
 Special thanks to Alex Hornung for the years he devoted to developing and
 maintaining the original software.
@@ -15,11 +16,10 @@ its existence to that dedication and to Alex’s generosity in sharing his work.
 VCPlay will stay simple KISS, easy to use, and portable across operating
 systems and hardware architectures.
 
-VeraCrypt has continued to evolve in the years since the last tc-play release.
-VCPlay was started to keep pace with those changes while preserving support for
-legacy TrueCrypt volumes and the speed of in-kernel disk encryption.
-The goal is for a volume created or updated in either
-VeraCrypt or VCPlay to work safely in the other.
+The main goal of VCPlay is full compatibility with volumes from current versions
+of VeraCrypt. A volume created or changed in either program should open and work
+safely in the other. VCPlay also supports legacy TrueCrypt volumes and uses the
+kernel for fast disk encryption.
 
 The fork has its own command, `vcplay`, so both tools can be installed side by
 side and existing scripts can keep calling `tcplay`. This matters because
@@ -27,8 +27,14 @@ tc-play handles some volume operations differently from VeraCrypt.
 VCPlay uses VeraCrypt as the reference for those operations, so compatibility
 with every volume created or modified by tc-play cannot be guaranteed.
 
-About
-==========
+The original tc-play supports DragonFly BSD, which includes the `tcplay`
+utility. VCPlay has ended support for DragonFly BSD to focus on VeraCrypt
+compatibility on Linux. Questions about `tcplay` on DragonFly BSD can be raised
+in the original project's
+[issue tracker](https://github.com/bwalex/tc-play/issues).
+
+## About
+
 VCPlay is a BSD-licensed implementation of the TrueCrypt and VeraCrypt volume
 formats. Its command-line tool is named `vcplay`.
 
@@ -43,8 +49,8 @@ VCPlay is a fast alternative for working with VeraCrypt volumes. It encrypts and
 decrypts data directly in the operating system’s kernel, taking full advantage
 of hardware acceleration and avoiding FUSE overhead.
 
-VCPlay exposes unlocked volumes as block devices through the kernel’s device
-mapper, using dm-crypt or its DragonFly BSD counterpart, dm_target_crypt.
+On Linux, VCPlay exposes unlocked volumes as block devices through the kernel's
+dm-crypt target.
 
 It is based solely on the documentation available on the TrueCrypt website,
 many hours of trial and error and the output of the Linux' TrueCrypt client.
@@ -52,17 +58,76 @@ As it turns out, most technical documents on TrueCrypt contain mistakes, hence
 the trial and error approach.
 
 
-VeraCrypt support
-==========
+## VeraCrypt support
+
 VCPlay supports creating, modifying and mapping VeraCrypt volumes. See the
 [`vcplay(8)` manual](vcplay.8) for command-line options.
 
+## Volume compatibility
 
-Implementation notes
-==========
-DragonFly BSD uses the hybrid OpenSSL + cryptodev(9) approach that can be
-found in crypto-dev.c. OpenSSL is only used for the hash/pbkdf2. The
-encryption/decryption is performed via cryptodev(9) with enabled cryptosoft.
+A check mark applies to the feature in that row. Opening a volume requires
+support for its layout, header version, encryption settings, and key derivation.
+The libcryptsetup column covers TCRYPT volumes on Linux. Its encryption support
+depends on the available kernel algorithms and crypto backend. VeraCrypt
+removed TrueCrypt mode in version 1.26.7.
+[VeraCrypt release notes](https://veracrypt.io/en/Release%20Notes.html) ·
+[libcryptsetup 2.8.9 TCRYPT support](https://github.com/mbroz/cryptsetup/blob/v2.8.9/lib/tcrypt/tcrypt.c)
+
+| Feature | VCPlay | VeraCrypt 1.26.31 | libcryptsetup 2.8.9 |
+| --- | --- | --- | --- |
+| **Layouts and headers** | | | |
+| V1 TrueCrypt volumes, including TrueCrypt 5.x | ![Unsupported][] [PR #6](https://github.com/dennisrazumovsky/VCPlay/pull/6) | ![Unsupported][] | ![Supported][] |
+| V2 TrueCrypt volumes, used by TrueCrypt 6.x–7.x | ![Supported][] | ![Unsupported][] | ![Supported][] |
+| V2 VeraCrypt volumes | ![Supported][] | ![Supported][] | ![Supported][] |
+| Non-system volume locations<br>File containers<br>Partitions<br>Whole devices without a bootloader | ![Supported][] | ![Supported][] | ![Supported][] |
+| TrueCrypt header versions<br>1<br>2 | ![Unsupported][] | ![Unsupported][] | ![Supported][] Read with compatible legacy settings |
+| TrueCrypt header versions<br>3<br>4<br>5 | ![Supported][] | ![Unsupported][] | ![Supported][] |
+| VeraCrypt header version 5 | ![Supported][] | ![Supported][] | ![Supported][] |
+| **Volume operations** | | | |
+| Open a V1 hidden volume | ![Unsupported][] | ![Unsupported][] | ![Supported][] |
+| Open a V2 hidden volume | ![Supported][] | ![Supported][] VeraCrypt volumes | ![Supported][] |
+| Create a non-system volume, including a hidden volume | ![Supported][] | ![Supported][] VeraCrypt volumes | ![Unsupported][] |
+| Protect a hidden volume while its outer volume is open | ![Supported][] | ![Supported][] VeraCrypt volumes | ![Unsupported][] |
+| Open an existing system partition | ![Supported][] Default PIM | ![Supported][] VeraCrypt volumes | ![Supported][] |
+| Open a system partition with a custom PIM | ![Unsupported][] | ![Supported][] VeraCrypt volumes | ![Supported][] VeraCrypt volumes |
+| Set up system encryption with a bootloader<br>Set up a hidden operating system | ![Unsupported][] | ![Supported][] Windows | ![Unsupported][] |
+| Use keyfiles for non-system volumes | ![Supported][] | ![Supported][] VeraCrypt volumes | ![Supported][] |
+| Change the passphrase<br>Change keyfiles<br>Change key derivation settings | ![Supported][] | ![Supported][] VeraCrypt volumes | ![Unsupported][] |
+| Open a volume using its backup header | ![Supported][] | ![Supported][] VeraCrypt volumes | ![Supported][] |
+| Restore a backup header to the volume | ![Supported][] | ![Supported][] VeraCrypt volumes | ![Unsupported][] |
+| **Encryption modes and ciphers** | | | |
+| XTS | ![Supported][] | ![Supported][] | ![Supported][] |
+| LRW | ![Unsupported][] | ![Unsupported][] | ![Supported][] With compatible legacy ciphers |
+| Legacy TrueCrypt CBC (`cbc-tcw`) | ![Unsupported][] | ![Unsupported][] | ![Supported][] |
+| Legacy TrueCrypt Inner CBC cascades<br>Legacy TrueCrypt Outer CBC cascades | ![Unsupported][] | ![Unsupported][] | ![Supported][] Read header<br>![Unsupported][] Open volume |
+| AES-256<br>Serpent-256<br>Twofish-256 | ![Supported][] | ![Supported][] | ![Supported][] |
+| Camellia<br>Kuznyechik | ![Unsupported][] | ![Supported][] | ![Supported][] |
+| CAST5<br>Triple DES | ![Unsupported][] | ![Unsupported][] | ![Supported][] `cbc-tcw` |
+| Blowfish | ![Unsupported][] | ![Unsupported][] | ![Supported][] Read CBC header<br>![Unsupported][] Open volume |
+| GOST89 (legacy VeraCrypt) | ![Unsupported][] | ![Unsupported][] | ![Unsupported][] |
+| AES-Twofish<br>AES-Twofish-Serpent<br>Serpent-AES<br>Serpent-Twofish-AES<br>Twofish-Serpent | ![Supported][] | ![Supported][] | ![Supported][] |
+| Camellia-Kuznyechik<br>Camellia-Serpent<br>Kuznyechik-AES<br>Kuznyechik-Serpent-Camellia<br>Kuznyechik-Twofish | ![Unsupported][] | ![Supported][] | ![Supported][] |
+| AES-Blowfish<br>AES-Blowfish-Serpent | ![Unsupported][] | ![Unsupported][] | ![Supported][] Read CBC header<br>![Unsupported][] Open volume |
+| **Key derivation and passphrases** | | | |
+| PBKDF2-HMAC-SHA-512<br>PBKDF2-HMAC-Whirlpool | ![Supported][] | ![Supported][] | ![Supported][] |
+| PBKDF2-HMAC-SHA-256 (VeraCrypt) | ![Supported][] | ![Supported][] | ![Supported][] |
+| PBKDF2-HMAC-RIPEMD-160 (legacy) | ![Supported][] | ![Unsupported][] | ![Supported][] |
+| PBKDF2-HMAC-SHA-1 (legacy TrueCrypt) | ![Unsupported][] | ![Unsupported][] | ![Supported][] |
+| PBKDF2-HMAC-BLAKE2s-256<br>PBKDF2-HMAC-Streebog | ![Unsupported][] | ![Supported][] | ![Supported][] |
+| Argon2id on non-system VeraCrypt volumes | ![Unsupported][] | ![Supported][] | ![Unsupported][] |
+| Open a non-system VeraCrypt volume with a custom PIM, including a hidden volume | ![Supported][] | ![Supported][] | ![Supported][] |
+| Set a custom PIM when creating a non-system VeraCrypt volume<br>Change or reset the PIM on an existing volume | ![Supported][] | ![Supported][] | ![Unsupported][] |
+| Non-system passphrase length | ![Supported][] Up to 64 bytes<br>![Unsupported][] Longer passphrases. Support for the full 128-byte VeraCrypt limit is planned for an upcoming update. | ![Supported][] Up to 128 UTF-8 bytes | ![Supported][] Up to 128 bytes for VeraCrypt<br>![Supported][] Up to 64 bytes for TrueCrypt |
+
+VCPlay writes version 5 headers when creating a volume. Cascade names follow
+the order shown in VeraCrypt. `vcplay --cipher=help` lists the names used on the
+command line. [VeraCrypt ciphers](https://veracrypt.io/en/Encryption%20Algorithms.html) ·
+[VeraCrypt key derivation](https://veracrypt.io/en/Header%20Key%20Derivation.html)
+
+[Supported]: .github/supported.svg
+[Unsupported]: .github/unsupported.svg
+
+## Implementation notes
 
 On Linux gcrypt is used for the encryption and decryption. For the hash/pbkdf2
 either gcrypt or OpenSSL can be used. gcrypt only supports pbkdf2 since its
@@ -83,17 +148,18 @@ or
 
     make -f Makefile.classic PBKDF_BACKEND=gcrypt
 
-The interface to device mapper is libdevmapper on Linux and libdm on DragonFly.
-libdm is a BSD-licensed version of libdevmapper that I hacked together in a few
-hours.
+The Linux build uses libdevmapper to configure the device mapper. The legacy
+DragonFly BSD port uses libdm for device mapping and OpenSSL for key derivation.
+It uses cryptodev(9) with cryptosoft for encryption and decryption, as shown in
+[`crypto-dev.c`](crypto-dev.c).
 
 On Ubuntu, the following dev packages are needed to build VCPlay:
 
     apt-get install build-essential libdevmapper-dev libgcrypt11-dev uuid-dev
 
 
-cmake
-----------
+### CMake
+
 VCPlay can be built with CMake:
 
     mkdir objdir
@@ -128,30 +194,30 @@ Or, if you only want the command line tool:
     make -f Makefile.classic vcplay
 
 
-Library
-==========
+## Library
+
 The C library is named `libvcplay`. Its public header is `vcplay_api.h`, and
 its functions use the `vc_api_` prefix. The [`vcplay(3)` manual](vcplay.3)
 describes the available operations and their parameters.
 
 
-Documentation
-==========
+## Documentation
+
 The installed manuals are available as `man 8 vcplay` for the command-line
 tool and `man 3 vcplay` for the C API.
 
 
 
-Download for packaging
-==========
+## Download for packaging
+
 The [VCPlay source archive](https://github.com/dennisrazumovsky/VCPlay/archive/refs/heads/master.tar.gz)
 contains the current `master` branch. A specific commit can be used for a
 reproducible package build.
 
 
 
-Bugs
-==========
+## Bugs
+
 Where practical, bug reports should include a small test volume that
 demonstrates the issue in VCPlay.
 The reduce_test_vol.sh script in test/ can significantly reduce the size
@@ -165,29 +231,28 @@ how to write tests for VCPlay.
 
 
 
-OS Support
-==========
-VCPlay supports Linux and DragonFly BSD. The original `tcplay` utility is
-part of DragonFly BSD and has been packaged by several Linux distributions.
+## OS Support
+
+VCPlay supports Linux.
 
 
 
-Licensing
-==========
+## Licensing
+
 The project is under a two-clause BSD license. I would consider dual-licensing
 it if required. Drop me an email to discuss the options.
 
 
 
-Development
-==========
+## Development
+
 Fixes, new features and ports can be submitted as
 [pull requests to VCPlay](https://github.com/dennisrazumovsky/VCPlay/pulls).
 
 
 
-Bugs in the TrueCrypt documentation
-==========
+## Bugs in the TrueCrypt documentation
+
 The TrueCrypt documentation is pretty bad and does not really represent the
 actual on-disk format nor the encryption/decryption process.
 
