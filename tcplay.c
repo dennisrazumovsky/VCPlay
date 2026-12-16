@@ -458,8 +458,8 @@ static void
 warn_low_pim(int iterations, int default_iterations)
 {
 	if (tc_internal_verbose && iterations < default_iterations) {
-		fputs("Warning: This PIM provides less protection against "
-		    "password guessing than the default setting.\n", stderr);
+		tc_log(1, "Warning: This PIM provides less protection against "
+		    "password guessing than the default setting.\n");
 	}
 }
 
