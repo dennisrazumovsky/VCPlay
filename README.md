@@ -73,63 +73,63 @@ removed TrueCrypt mode in version 1.26.7.
 [VeraCrypt release notes](https://veracrypt.io/en/Release%20Notes.html) ·
 [libcryptsetup 2.8.9 TCRYPT support](https://github.com/mbroz/cryptsetup/blob/v2.8.9/lib/tcrypt/tcrypt.c)
 
-![Supported][] Supported · ![Unsupported][] Unsupported ·
-![Planned][] Planned for an upcoming VCPlay update
+<picture>![Supported][]</picture> Supported · <picture>![Unsupported][]</picture> Unsupported ·
+<picture>![Planned][]</picture> Planned for an upcoming VCPlay update
 
 | Feature | VCPlay | VeraCrypt 1.26.31 | libcryptsetup 2.8.9 |
 | --- | --- | --- | --- |
 | **Layouts and headers** | | | |
-| V1 TrueCrypt volumes, including TrueCrypt 5.x | ![Unsupported][] [PR #6](https://github.com/dennisrazumovsky/VCPlay/pull/6) | ![Unsupported][] | ![Supported][] |
-| V2 TrueCrypt volumes, used by TrueCrypt 6.x–7.x | ![Supported][] | ![Unsupported][] | ![Supported][] |
-| V2 VeraCrypt volumes | ![Supported][] | ![Supported][] | ![Supported][] |
-| Non-system volume locations<br>File containers<br>Partitions<br>Whole devices without a bootloader | ![Supported][] | ![Supported][] | ![Supported][] |
-| TrueCrypt header versions<br>1<br>2 | ![Unsupported][] | ![Unsupported][] | ![Supported][] Read with compatible legacy settings |
-| TrueCrypt header versions<br>3<br>4<br>5 | ![Supported][] | ![Unsupported][] | ![Supported][] |
-| VeraCrypt header version 5 | ![Supported][] | ![Supported][] | ![Supported][] |
+| V1 TrueCrypt volumes, including TrueCrypt 5.x | <picture>![Unsupported][]</picture> [PR #6](https://github.com/dennisrazumovsky/VCPlay/pull/6) | <picture>![Unsupported][]</picture> | <picture>![Supported][]</picture> |
+| V2 TrueCrypt volumes, used by TrueCrypt 6.x–7.x | <picture>![Supported][]</picture> | <picture>![Unsupported][]</picture> | <picture>![Supported][]</picture> |
+| V2 VeraCrypt volumes | <picture>![Supported][]</picture> | <picture>![Supported][]</picture> | <picture>![Supported][]</picture> |
+| Non-system volume locations<br>File containers<br>Partitions<br>Whole devices without a bootloader | <picture>![Supported][]</picture> | <picture>![Supported][]</picture> | <picture>![Supported][]</picture> |
+| TrueCrypt header versions<br>1<br>2 | <picture>![Unsupported][]</picture> | <picture>![Unsupported][]</picture> | <picture>![Supported][]</picture> Read with compatible legacy settings |
+| TrueCrypt header versions<br>3<br>4<br>5 | <picture>![Supported][]</picture> | <picture>![Unsupported][]</picture> | <picture>![Supported][]</picture> |
+| VeraCrypt header version 5 | <picture>![Supported][]</picture> | <picture>![Supported][]</picture> | <picture>![Supported][]</picture> |
 | **Volume operations** | | | |
-| Open a V1 hidden volume | ![Unsupported][] | ![Unsupported][] | ![Supported][] |
-| Open a V2 hidden volume | ![Supported][] | ![Supported][] VeraCrypt volumes | ![Supported][] |
-| Create a non-system volume, including a hidden volume | ![Supported][] | ![Supported][] VeraCrypt volumes | ![Unsupported][] |
-| Protect a hidden volume while its outer volume is open | ![Supported][] | ![Supported][] VeraCrypt volumes | ![Unsupported][] |
-| Open an existing system partition | ![Supported][] Default PIM | ![Supported][] VeraCrypt volumes | ![Supported][] |
-| Open a system partition with a custom PIM | ![Unsupported][] | ![Supported][] VeraCrypt volumes | ![Supported][] VeraCrypt volumes |
-| Set up system encryption with a bootloader<br>Set up a hidden operating system | ![Unsupported][] | ![Supported][] Windows | ![Unsupported][] |
-| Use keyfiles for non-system volumes | ![Supported][] | ![Supported][] VeraCrypt volumes | ![Supported][] |
-| Change the passphrase<br>Change keyfiles<br>Change key derivation settings | ![Supported][] | ![Supported][] VeraCrypt volumes | ![Unsupported][] |
-| Open a volume using its backup header | ![Supported][] | ![Supported][] VeraCrypt volumes | ![Supported][] |
-| Restore a backup header to the volume | ![Supported][] | ![Supported][] VeraCrypt volumes | ![Unsupported][] |
+| Open a V1 hidden volume | <picture>![Unsupported][]</picture> | <picture>![Unsupported][]</picture> | <picture>![Supported][]</picture> |
+| Open a V2 hidden volume | <picture>![Supported][]</picture> | <picture>![Supported][]</picture> VeraCrypt volumes | <picture>![Supported][]</picture> |
+| Create a non-system volume, including a hidden volume | <picture>![Supported][]</picture> | <picture>![Supported][]</picture> VeraCrypt volumes | <picture>![Unsupported][]</picture> |
+| Protect a hidden volume while its outer volume is open | <picture>![Supported][]</picture> | <picture>![Supported][]</picture> VeraCrypt volumes | <picture>![Unsupported][]</picture> |
+| Open an existing system partition | <picture>![Supported][]</picture> Default PIM | <picture>![Supported][]</picture> VeraCrypt volumes | <picture>![Supported][]</picture> |
+| Open a system partition with a custom PIM | <picture>![Unsupported][]</picture> | <picture>![Supported][]</picture> VeraCrypt volumes | <picture>![Supported][]</picture> VeraCrypt volumes |
+| Set up system encryption with a bootloader<br>Set up a hidden operating system | <picture>![Unsupported][]</picture> | <picture>![Supported][]</picture> Windows | <picture>![Unsupported][]</picture> |
+| Use keyfiles for non-system volumes | <picture>![Supported][]</picture> | <picture>![Supported][]</picture> VeraCrypt volumes | <picture>![Supported][]</picture> |
+| Change the passphrase<br>Change keyfiles<br>Change key derivation settings | <picture>![Supported][]</picture> | <picture>![Supported][]</picture> VeraCrypt volumes | <picture>![Unsupported][]</picture> |
+| Open a volume using its backup header | <picture>![Supported][]</picture> | <picture>![Supported][]</picture> VeraCrypt volumes | <picture>![Supported][]</picture> |
+| Restore a backup header to the volume | <picture>![Supported][]</picture> | <picture>![Supported][]</picture> VeraCrypt volumes | <picture>![Unsupported][]</picture> |
 | **Encryption modes and ciphers** | | | |
-| XTS | ![Supported][] | ![Supported][] | ![Supported][] |
-| LRW | ![Unsupported][] | ![Unsupported][] | ![Supported][] With compatible legacy ciphers |
-| Legacy TrueCrypt CBC (`cbc-tcw`) | ![Unsupported][] | ![Unsupported][] | ![Supported][] |
-| Legacy TrueCrypt Inner CBC cascades<br>Legacy TrueCrypt Outer CBC cascades | ![Unsupported][] | ![Unsupported][] | ![Supported][] Read header<br>![Unsupported][] Open volume |
-| AES-256<br>Serpent-256<br>Twofish-256 | ![Supported][] | ![Supported][] | ![Supported][] |
-| Camellia<br>Kuznyechik | ![Unsupported][] | ![Supported][] | ![Supported][] |
-| CAST5<br>Triple DES | ![Unsupported][] | ![Unsupported][] | ![Supported][] `cbc-tcw` |
-| Blowfish | ![Unsupported][] | ![Unsupported][] | ![Supported][] Read CBC header<br>![Unsupported][] Open volume |
-| GOST89 (legacy VeraCrypt) | ![Unsupported][] | ![Unsupported][] | ![Unsupported][] |
-| AES-Twofish<br>AES-Twofish-Serpent<br>Serpent-AES<br>Serpent-Twofish-AES<br>Twofish-Serpent | ![Supported][] | ![Supported][] | ![Supported][] |
-| Camellia-Kuznyechik<br>Camellia-Serpent<br>Kuznyechik-AES<br>Kuznyechik-Serpent-Camellia<br>Kuznyechik-Twofish | ![Unsupported][] | ![Supported][] | ![Supported][] |
-| AES-Blowfish<br>AES-Blowfish-Serpent | ![Unsupported][] | ![Unsupported][] | ![Supported][] Read CBC header<br>![Unsupported][] Open volume |
+| XTS | <picture>![Supported][]</picture> | <picture>![Supported][]</picture> | <picture>![Supported][]</picture> |
+| LRW | <picture>![Unsupported][]</picture> | <picture>![Unsupported][]</picture> | <picture>![Supported][]</picture> With compatible legacy ciphers |
+| Legacy TrueCrypt CBC (`cbc-tcw`) | <picture>![Unsupported][]</picture> | <picture>![Unsupported][]</picture> | <picture>![Supported][]</picture> |
+| Legacy TrueCrypt Inner CBC cascades<br>Legacy TrueCrypt Outer CBC cascades | <picture>![Unsupported][]</picture> | <picture>![Unsupported][]</picture> | <picture>![Supported][]</picture> Read header<br><picture>![Unsupported][]</picture> Open volume |
+| AES-256<br>Serpent-256<br>Twofish-256 | <picture>![Supported][]</picture> | <picture>![Supported][]</picture> | <picture>![Supported][]</picture> |
+| Camellia<br>Kuznyechik | <picture>![Unsupported][]</picture> | <picture>![Supported][]</picture> | <picture>![Supported][]</picture> |
+| CAST5<br>Triple DES | <picture>![Unsupported][]</picture> | <picture>![Unsupported][]</picture> | <picture>![Supported][]</picture> `cbc-tcw` |
+| Blowfish | <picture>![Unsupported][]</picture> | <picture>![Unsupported][]</picture> | <picture>![Supported][]</picture> Read CBC header<br><picture>![Unsupported][]</picture> Open volume |
+| GOST89 (legacy VeraCrypt) | <picture>![Unsupported][]</picture> | <picture>![Unsupported][]</picture> | <picture>![Unsupported][]</picture> |
+| AES-Twofish<br>AES-Twofish-Serpent<br>Serpent-AES<br>Serpent-Twofish-AES<br>Twofish-Serpent | <picture>![Supported][]</picture> | <picture>![Supported][]</picture> | <picture>![Supported][]</picture> |
+| Camellia-Kuznyechik<br>Camellia-Serpent<br>Kuznyechik-AES<br>Kuznyechik-Serpent-Camellia<br>Kuznyechik-Twofish | <picture>![Unsupported][]</picture> | <picture>![Supported][]</picture> | <picture>![Supported][]</picture> |
+| AES-Blowfish<br>AES-Blowfish-Serpent | <picture>![Unsupported][]</picture> | <picture>![Unsupported][]</picture> | <picture>![Supported][]</picture> Read CBC header<br><picture>![Unsupported][]</picture> Open volume |
 | **Key derivation and passphrases** | | | |
-| PBKDF2-HMAC-SHA-512<br>PBKDF2-HMAC-Whirlpool | ![Supported][] | ![Supported][] | ![Supported][] |
-| PBKDF2-HMAC-SHA-256 (VeraCrypt) | ![Supported][] | ![Supported][] | ![Supported][] |
-| PBKDF2-HMAC-RIPEMD-160 (legacy) | ![Supported][] | ![Unsupported][] | ![Supported][] |
-| PBKDF2-HMAC-SHA-1 (legacy TrueCrypt) | ![Unsupported][] | ![Unsupported][] | ![Supported][] |
-| PBKDF2-HMAC-BLAKE2s-256<br>PBKDF2-HMAC-Streebog | ![Unsupported][] | ![Supported][] | ![Supported][] |
-| Argon2id on non-system VeraCrypt volumes | ![Unsupported][] | ![Supported][] | ![Unsupported][] |
-| Open a non-system VeraCrypt volume with a custom PIM, including a hidden volume | ![Supported][] | ![Supported][] | ![Supported][] |
-| Set a custom PIM when creating a non-system VeraCrypt volume<br>Change or reset the PIM on an existing volume | ![Supported][] | ![Supported][] | ![Unsupported][] |
-| Non-system passphrase length | ![Supported][] Up to 64 bytes<br>![Planned][] Up to 128 UTF-8 bytes | ![Supported][] Up to 128 UTF-8 bytes | ![Supported][] Up to 128 bytes for VeraCrypt<br>![Supported][] Up to 64 bytes for TrueCrypt |
+| PBKDF2-HMAC-SHA-512<br>PBKDF2-HMAC-Whirlpool | <picture>![Supported][]</picture> | <picture>![Supported][]</picture> | <picture>![Supported][]</picture> |
+| PBKDF2-HMAC-SHA-256 (VeraCrypt) | <picture>![Supported][]</picture> | <picture>![Supported][]</picture> | <picture>![Supported][]</picture> |
+| PBKDF2-HMAC-RIPEMD-160 (legacy) | <picture>![Supported][]</picture> | <picture>![Unsupported][]</picture> | <picture>![Supported][]</picture> |
+| PBKDF2-HMAC-SHA-1 (legacy TrueCrypt) | <picture>![Unsupported][]</picture> | <picture>![Unsupported][]</picture> | <picture>![Supported][]</picture> |
+| PBKDF2-HMAC-BLAKE2s-256<br>PBKDF2-HMAC-Streebog | <picture>![Unsupported][]</picture> | <picture>![Supported][]</picture> | <picture>![Supported][]</picture> |
+| Argon2id on non-system VeraCrypt volumes | <picture>![Unsupported][]</picture> | <picture>![Supported][]</picture> | <picture>![Unsupported][]</picture> |
+| Open a non-system VeraCrypt volume with a custom PIM, including a hidden volume | <picture>![Supported][]</picture> | <picture>![Supported][]</picture> | <picture>![Supported][]</picture> |
+| Set a custom PIM when creating a non-system VeraCrypt volume<br>Change or reset the PIM on an existing volume | <picture>![Supported][]</picture> | <picture>![Supported][]</picture> | <picture>![Unsupported][]</picture> |
+| Non-system passphrase length | <picture>![Supported][]</picture> Up to 64 bytes<br><picture>![Planned][]</picture> Up to 128 UTF-8 bytes | <picture>![Supported][]</picture> Up to 128 UTF-8 bytes | <picture>![Supported][]</picture> Up to 128 bytes for VeraCrypt<br><picture>![Supported][]</picture> Up to 64 bytes for TrueCrypt |
 
 VCPlay writes version 5 headers when creating a volume. Cascade names follow
 the order shown in VeraCrypt. `vcplay --cipher=help` lists the names used on the
 command line. [VeraCrypt ciphers](https://veracrypt.io/en/Encryption%20Algorithms.html) ·
 [VeraCrypt key derivation](https://veracrypt.io/en/Header%20Key%20Derivation.html)
 
-[Supported]: .github/supported.svg
-[Unsupported]: .github/unsupported.svg
-[Planned]: .github/planned.svg
+[Supported]: .github/supported.svg "Supported"
+[Unsupported]: .github/unsupported.svg "Unsupported"
+[Planned]: .github/planned.svg "Planned for an upcoming VCPlay update"
 
 ## Implementation notes
 
