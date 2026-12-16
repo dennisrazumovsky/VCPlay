@@ -104,7 +104,7 @@ struct pbkdf_prf_algo pbkdf_prf_algos[] = {
 	{ "whirlpool-VC",	"whirlpool",	PIM_ITERATIONS(DEFAULT_PIM_VALUE), VC_SIG, 0},
 	{ "SHA256-VC",		"SHA256",	PIM_ITERATIONS(DEFAULT_PIM_VALUE), VC_SIG, 0},
 	{ "SHA256-VC",		"SHA256",	200000,	VC_SIG, 1},
-	{ NULL,			NULL,		0,	NULL,	0}
+	{ 0 }
 };
 
 struct tc_crypto_algo tc_crypto_algos[] = {
@@ -117,7 +117,7 @@ struct tc_crypto_algo tc_crypto_algos[] = {
 	{ "AES-256-XTS",	"aes-xts-plain64",	64,	8,	"AES", "CONFIG_CRYPTO_AES" },
 	{ "TWOFISH-256-XTS",	"twofish-xts-plain64",	64,	8,	"Twofish", "CONFIG_CRYPTO_TWOFISH" },
 	{ "SERPENT-256-XTS",	"serpent-xts-plain64",	64,	8,	"Serpent", "CONFIG_CRYPTO_SERPENT" },
-	{ NULL,			NULL,			0,	0,	NULL, NULL }
+	{ 0 }
 };
 
 const char *valid_cipher_chains[][MAX_CIPHER_CHAINS] = {

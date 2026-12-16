@@ -58,7 +58,7 @@ struct sig_hdr_cfg {
 struct sig_hdr_cfg sig_hdr_cfgs[] = {
 	{ TC_SIG,	0x0007 },
 	{ VC_SIG,	VC_MIN_VER },
-	{ NULL,		0x0000 }
+	{ 0 }
 };
 
 static

@@ -265,7 +265,7 @@ static struct option longopts[] = {
 	{ "insecure-erase",	no_argument,		NULL, 'z' },
 	{ "help",		no_argument,		NULL, 'h' },
 	{ "no-retries",		no_argument,		NULL, FLAG_LONG_NO_RETRIES },
-	{ NULL,			0,			NULL, 0 },
+	{ 0 },
 };
 
 #define _set_str_opt(opt) \
