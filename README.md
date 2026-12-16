@@ -73,6 +73,9 @@ removed TrueCrypt mode in version 1.26.7.
 [VeraCrypt release notes](https://veracrypt.io/en/Release%20Notes.html) ·
 [libcryptsetup 2.8.9 TCRYPT support](https://github.com/mbroz/cryptsetup/blob/v2.8.9/lib/tcrypt/tcrypt.c)
 
+![Supported][] Supported · ![Unsupported][] Unsupported ·
+![Planned][] Planned for an upcoming VCPlay update
+
 | Feature | VCPlay | VeraCrypt 1.26.31 | libcryptsetup 2.8.9 |
 | --- | --- | --- | --- |
 | **Layouts and headers** | | | |
@@ -117,7 +120,7 @@ removed TrueCrypt mode in version 1.26.7.
 | Argon2id on non-system VeraCrypt volumes | ![Unsupported][] | ![Supported][] | ![Unsupported][] |
 | Open a non-system VeraCrypt volume with a custom PIM, including a hidden volume | ![Supported][] | ![Supported][] | ![Supported][] |
 | Set a custom PIM when creating a non-system VeraCrypt volume<br>Change or reset the PIM on an existing volume | ![Supported][] | ![Supported][] | ![Unsupported][] |
-| Non-system passphrase length | ![Supported][] Up to 64 bytes<br>![Unsupported][] Longer passphrases. Support for the full 128-byte VeraCrypt limit is planned for an upcoming update. | ![Supported][] Up to 128 UTF-8 bytes | ![Supported][] Up to 128 bytes for VeraCrypt<br>![Supported][] Up to 64 bytes for TrueCrypt |
+| Non-system passphrase length | ![Supported][] Up to 64 bytes<br>![Planned][] Up to 128 UTF-8 bytes | ![Supported][] Up to 128 UTF-8 bytes | ![Supported][] Up to 128 bytes for VeraCrypt<br>![Supported][] Up to 64 bytes for TrueCrypt |
 
 VCPlay writes version 5 headers when creating a volume. Cascade names follow
 the order shown in VeraCrypt. `vcplay --cipher=help` lists the names used on the
@@ -126,6 +129,7 @@ command line. [VeraCrypt ciphers](https://veracrypt.io/en/Encryption%20Algorithm
 
 [Supported]: .github/supported.svg
 [Unsupported]: .github/unsupported.svg
+[Planned]: .github/planned.svg
 
 ## Implementation notes
 
