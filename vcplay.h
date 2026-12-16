@@ -110,6 +110,8 @@ struct tc_crypto_algo {
 	const char *dm_crypt_str;
 	int klen;
 	int ivlen;
+	const char *display_name;
+	const char *kernel_config;
 };
 
 struct tc_cipher_chain {

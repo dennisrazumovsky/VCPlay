@@ -114,10 +114,10 @@ struct tc_crypto_algo tc_crypto_algos[] = {
 	{ "TWOFISH-128-XTS",	"twofish-xts-plain",	32,	8 },
 	{ "SERPENT-128-XTS",	"serpent-xts-plain",	32,	8 },
 #endif
-	{ "AES-256-XTS",	"aes-xts-plain64",	64,	8 },
-	{ "TWOFISH-256-XTS",	"twofish-xts-plain64",	64,	8 },
-	{ "SERPENT-256-XTS",	"serpent-xts-plain64",	64,	8 },
-	{ NULL,			NULL,			0,	0 }
+	{ "AES-256-XTS",	"aes-xts-plain64",	64,	8,	"AES", "CONFIG_CRYPTO_AES" },
+	{ "TWOFISH-256-XTS",	"twofish-xts-plain64",	64,	8,	"Twofish", "CONFIG_CRYPTO_TWOFISH" },
+	{ "SERPENT-256-XTS",	"serpent-xts-plain64",	64,	8,	"Serpent", "CONFIG_CRYPTO_SERPENT" },
+	{ NULL,			NULL,			0,	0,	NULL, NULL }
 };
 
 const char *valid_cipher_chains[][MAX_CIPHER_CHAINS] = {
@@ -1257,7 +1257,9 @@ map_volume(struct vcplay_opts *opts)
 		return -1;
 
 	if ((error = dm_setup(opts->map_name, info)) != 0) {
-		tc_log(1, "Could not set up mapping %s\n", opts->map_name);
+		if (error != ENOENT) {
+			tc_log(1, "Could not set up mapping %s\n", opts->map_name);
+		}
 		free_info(info);
 		return -1;
 	}
@@ -1809,6 +1811,16 @@ out:
 	return ret;
 }
 
+#if defined(__linux__)
+static void
+log_kernel_crypto_options(const struct tc_crypto_algo *cipher)
+{
+	tc_log(1, "Could not open the volume. The kernel could not set up %s-XTS.\n"
+	    "Check kernel support for %s (%s) and XTS mode (CONFIG_CRYPTO_XTS).\n",
+	    cipher->display_name, cipher->display_name, cipher->kernel_config);
+}
+#endif
+
 int
 dm_setup(const char *mapname, struct vcplay_info *info)
 {
@@ -1977,9 +1989,17 @@ dm_setup(const char *mapname, struct vcplay_info *info)
 		}
 
 		if ((dm_task_run(dmt)) == 0) {
-			dm_udev_wait(cookie);
-			tc_log(1, "dm_task_run failed\n");
 			ret = -1;
+#if defined(__linux__)
+			if (dm_task_get_errno(dmt) == ENOENT) {
+				ret = ENOENT;
+			}
+#endif
+			if (ret != ENOENT) {
+				tc_log(1, "dm_task_run failed\n");
+			}
+			dm_udev_wait(cookie);
+			dm_task_destroy(dmt);
 			goto out;
 		}
 
@@ -2031,6 +2051,11 @@ out:
 
 	free_safe_mem(params);
 
+#if defined(__linux__)
+	if (ret == ENOENT) {
+		log_kernel_crypto_options(cipher_chain->cipher);
+	}
+#endif
 	return ret;
 }
 
