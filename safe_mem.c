@@ -46,7 +46,7 @@ struct safe_mem_hdr {
 };
 
 struct safe_mem_tail {
-	char sig[8]; /* SAFEMEM */
+	char sig[8];            /* SAFEMEM */
 };
 
 static struct safe_mem_hdr *safe_mem_hdr_first = NULL;
@@ -60,8 +60,9 @@ _alloc_safe_mem(size_t req_sz, const char *file, int line)
 	char *mem, *user_mem;
 
 	alloc_sz = req_sz + sizeof(*hdr) + sizeof(*tail);
-	if ((mem = malloc(alloc_sz)) == NULL)
+	if ((mem = malloc(alloc_sz)) == NULL) {
 		return NULL;
+	}
 
 	if (mlock(mem, alloc_sz) < 0) {
 		free(mem);
@@ -86,8 +87,9 @@ _alloc_safe_mem(size_t req_sz, const char *file, int line)
 		safe_mem_hdr_first = hdr;
 	} else {
 		hdrp = safe_mem_hdr_first;
-		while (hdrp->next != NULL)
+		while (hdrp->next != NULL) {
 			hdrp = hdrp->next;
+		}
 		hdr->prev = hdrp;
 		hdrp->next = hdr;
 	}
@@ -109,7 +111,7 @@ _free_safe_mem(void *mem_ptr, const char *file, int line)
 
 #ifdef DEBUG
 	fprintf(stderr, "freeing safe_mem (hdr): %#lx (%s:%d)\n",
-		    (unsigned long)(void *)hdr, hdr->file, hdr->line);
+	    (unsigned long)(void *)hdr, hdr->file, hdr->line);
 #endif
 
 	if (hdr->alloc_sz == 0) {
@@ -131,12 +133,15 @@ _free_safe_mem(void *mem_ptr, const char *file, int line)
 		return;
 	}
 
-	if (hdr->prev != NULL)
+	if (hdr->prev != NULL) {
 		hdr->prev->next = hdr->next;
-	if (hdr->next != NULL)
+	}
+	if (hdr->next != NULL) {
 		hdr->next->prev = hdr->prev;
-	if (safe_mem_hdr_first == hdr)
+	}
+	if (safe_mem_hdr_first == hdr) {
 		safe_mem_hdr_first = hdr->next;
+	}
 
 	alloc_sz = hdr->alloc_sz;
 	memset(mem, 0xFF, alloc_sz);
@@ -172,18 +177,20 @@ check_and_purge_safe_mem(void)
 	int ok;
 #endif
 
-	if (safe_mem_hdr_first == NULL)
+	if (safe_mem_hdr_first == NULL) {
 		return;
+	}
 
 	hdr = safe_mem_hdr_first;
 	while ((hdr = safe_mem_hdr_first) != NULL) {
 #ifdef DEBUG
 		if ((hdr->alloc_sz > 0) &&
 		    (memcmp(hdr->sig, "SAFEMEM\0", 8) == 0) &&
-		    (memcmp(hdr->tail->sig, "SAFEMEM\0", 8) == 0))
+		    (memcmp(hdr->tail->sig, "SAFEMEM\0", 8) == 0)) {
 			ok = 1;
-		else
+		} else {
 			ok = 0;
+		}
 
 		fprintf(stderr, "un-freed safe_mem: %#lx (%s:%d) [integrity=%s]\n",
 		    (unsigned long)(void *)hdr, hdr->file, hdr->line,

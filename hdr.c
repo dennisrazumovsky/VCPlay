@@ -68,8 +68,9 @@ struct sig_hdr_cfg *hdr_cfg_from_sig(const char *sig)
 	const struct sig_hdr_cfg *cfg;
 
 	for (cfg = &sig_hdr_cfgs[0]; cfg->sig != NULL; cfg++) {
-		if (strcmp(cfg->sig, sig) == 0)
+		if (strcmp(cfg->sig, sig) == 0) {
 			return cfg;
+		}
 	}
 
 	return NULL;
@@ -134,7 +135,7 @@ verify_hdr(struct vc_hdr_dec *hdr, struct pbkdf_prf_algo *prf_algo)
 		return 0;
 	}
 
-	switch(hdr->version) {
+	switch (hdr->version) {
 	case 1:
 	case 2:
 		/* Unsupported header version */
@@ -167,8 +168,9 @@ create_hdr(unsigned char *pass, int passlen, struct pbkdf_prf_algo *prf_algo,
 	dhdr = NULL;
 	ehdr = ehdr_backup = NULL;
 
-	if (backup_hdr != NULL)
+	if (backup_hdr != NULL) {
 		*backup_hdr = NULL;
+	}
 
 	if ((dhdr = (struct vc_hdr_dec *)alloc_safe_mem(sizeof(*dhdr))) == NULL) {
 		vc_log(1, "could not allocate safe dhdr memory\n");
@@ -181,7 +183,7 @@ create_hdr(unsigned char *pass, int passlen, struct pbkdf_prf_algo *prf_algo,
 	}
 
 	if ((ehdr_backup = (struct vc_hdr_enc *)alloc_safe_mem
-	    (sizeof(*ehdr_backup))) == NULL) {
+	            (sizeof(*ehdr_backup))) == NULL) {
 		vc_log(1, "could not allocate safe ehdr_backup memory\n");
 		goto error;
 	}
@@ -240,8 +242,9 @@ create_hdr(unsigned char *pass, int passlen, struct pbkdf_prf_algo *prf_algo,
 	dhdr->min_version = hdr_cfg->min_ver;
 	dhdr->crc_keys = crc32((void *)&dhdr->keys, 256);
 	dhdr->sz_vol = blocks * sec_sz;
-	if (hidden)
+	if (hidden) {
 		dhdr->sz_hidvol = dhdr->sz_vol;
+	}
 	dhdr->off_mk_scope = offset * sec_sz;
 	dhdr->sz_mk_scope = blocks * sec_sz;
 	dhdr->sec_sz = sec_sz;
@@ -281,25 +284,31 @@ create_hdr(unsigned char *pass, int passlen, struct pbkdf_prf_algo *prf_algo,
 	free_safe_mem(key_backup);
 	free_safe_mem(dhdr);
 
-	if (backup_hdr != NULL)
+	if (backup_hdr != NULL) {
 		*backup_hdr = ehdr_backup;
-	else
+	} else {
 		free_safe_mem(ehdr_backup);
+	}
 
 	return ehdr;
 	/* NOT REACHED */
 
 error:
-	if (key)
+	if (key) {
 		free_safe_mem(key);
-	if (key_backup)
+	}
+	if (key_backup) {
 		free_safe_mem(key_backup);
-	if (dhdr)
+	}
+	if (dhdr) {
 		free_safe_mem(dhdr);
-	if (ehdr)
+	}
+	if (ehdr) {
 		free_safe_mem(ehdr);
-	if (ehdr_backup)
+	}
+	if (ehdr_backup) {
 		free_safe_mem(ehdr_backup);
+	}
 
 	return NULL;
 }
@@ -324,7 +333,7 @@ struct vc_hdr_enc *copy_reencrypt_hdr(unsigned char *pass, int passlen,
 	}
 
 	if ((ehdr_backup = (struct vc_hdr_enc *)alloc_safe_mem
-	    (sizeof(*ehdr_backup))) == NULL) {
+	            (sizeof(*ehdr_backup))) == NULL) {
 		vc_log(1, "could not allocate safe ehdr_backup memory\n");
 		goto error;
 	}
@@ -386,8 +395,9 @@ struct vc_hdr_enc *copy_reencrypt_hdr(unsigned char *pass, int passlen,
 	HOST_TO_BE(64, info->hdr->sz_mk_scope);
 	HOST_TO_BE(32, info->hdr->sec_sz);
 	HOST_TO_BE(32, info->hdr->flags);
-	if (header_version >= 4)
+	if (header_version >= 4) {
 		info->hdr->crc_dhdr = crc32(info->hdr, offsetof(struct vc_hdr_dec, crc_dhdr));
+	}
 	HOST_TO_BE(32, info->hdr->crc_dhdr);
 
 	memset(iv, 0, sizeof(iv));
@@ -410,23 +420,28 @@ struct vc_hdr_enc *copy_reencrypt_hdr(unsigned char *pass, int passlen,
 	free_safe_mem(key);
 	free_safe_mem(key_backup);
 
-	if (backup_hdr != NULL)
+	if (backup_hdr != NULL) {
 		*backup_hdr = ehdr_backup;
-	else
+	} else {
 		free_safe_mem(ehdr_backup);
+	}
 
 	return ehdr;
 	/* NOT REACHED */
 
 error:
-	if (key)
+	if (key) {
 		free_safe_mem(key);
-	if (key_backup)
+	}
+	if (key_backup) {
 		free_safe_mem(key_backup);
-	if (ehdr)
+	}
+	if (ehdr) {
 		free_safe_mem(ehdr);
-	if (ehdr_backup)
+	}
+	if (ehdr_backup) {
 		free_safe_mem(ehdr_backup);
+	}
 
 	return NULL;
 }

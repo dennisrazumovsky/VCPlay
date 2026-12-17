@@ -11,7 +11,7 @@ main(void)
 	vc_api_opts api_opts;
 	int error;
 
-	error = vc_api_init(/* verbose */1);
+	error = vc_api_init(/* verbose */ 1);
 	assert(error == 0);
 
 	memset(&api_opts, 0, sizeof(api_opts));
@@ -27,8 +27,9 @@ main(void)
 	api_opts.vc_prf_hash_hidden = "RIPEMD160";
 
 	error = vc_api_create_volume(&api_opts);
-	if (error)
+	if (error) {
 		printf("API ERROR: %s\n", vc_api_get_error_msg());
+	}
 	assert(error == 0);
 
 	error = vc_api_uninit();
@@ -43,8 +44,9 @@ main(void)
 	api_opts.vc_interactive_prompt = 1;
 	api_opts.vc_prompt_timeout = 5;
 	error = vc_api_map_volume(&api_opts);
-	if (error)
+	if (error) {
 		printf("API MAP ERROR: %s\n", vc_api_get_error_msg());
+	}
 	assert(error == 0);
 
 	system("dmsetup ls");

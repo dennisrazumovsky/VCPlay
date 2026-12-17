@@ -46,10 +46,11 @@ vc_api_init(int verbose)
 
 	vc_internal_verbose = verbose;
 
-	if ((error = vc_play_init()) != 0)
+	if ((error = vc_play_init()) != 0) {
 		return VC_ERR;
-	else
+	} else {
 		return VC_OK;
+	}
 }
 
 int
@@ -75,8 +76,9 @@ vc_api_has(const char *feature)
 	int i;
 
 	for (cap = _caps[0], i = 0; cap != NULL; cap = _caps[++i]) {
-		if ((strcmp(cap, feature)) == 0)
+		if ((strcmp(cap, feature)) == 0) {
 			return VC_OK;
+		}
 	}
 
 	return VC_ERR_UNIMPL;
@@ -97,12 +99,13 @@ vc_api_cipher_iterate(vc_api_cipher_iterator_fn fn, void *priv)
 	}
 
 	for (i = 0, chain = vc_cipher_chains[0]; chain != NULL;
-	     chain = vc_cipher_chains[++i]) {
+	    chain = vc_cipher_chains[++i]) {
 		vc_cipher_chain_sprint(buf, sizeof(buf), chain);
 		klen = vc_cipher_chain_klen(chain);
 		length = vc_cipher_chain_length(chain);
-		if ((fn(priv, buf, klen, length)) < 0)
+		if ((fn(priv, buf, klen, length)) < 0) {
 			break;
+		}
 	}
 
 	return VC_OK;
@@ -120,11 +123,13 @@ vc_api_prf_iterate(vc_api_prf_iterator_fn fn, void *priv)
 
 	for (i = 0; pbkdf_prf_algos[i].name != NULL; i++) {
 		/* Skip over sys PRFs */
-		if (pbkdf_prf_algos[i].sys)
+		if (pbkdf_prf_algos[i].sys) {
 			continue;
+		}
 
-		if ((fn(priv, pbkdf_prf_algos[i].name)) < 0)
+		if ((fn(priv, pbkdf_prf_algos[i].name)) < 0) {
 			break;
+		}
 	}
 
 	return VC_OK;
@@ -179,8 +184,9 @@ vc_api_task_init(const char *op)
 
 out:
 	if (fail && task != NULL) {
-		if (task->opts != NULL)
+		if (task->opts != NULL) {
 			opts_free(task->opts);
+		}
 		free_safe_mem(task);
 	}
 
@@ -190,8 +196,9 @@ out:
 int
 vc_api_task_uninit(vc_api_task task)
 {
-	if (task->last_info != NULL)
+	if (task->last_info != NULL) {
 		free_info(task->last_info);
+	}
 	opts_free(task->opts);
 	free_safe_mem(task);
 
@@ -199,7 +206,7 @@ vc_api_task_uninit(vc_api_task task)
 }
 
 
-#define _set_str(k) \
+#define _set_str(k)						\
 	do {							\
 		if ((opts->k = strdup_safe_mem(s)) == NULL) {	\
 			errno = ENOMEM;				\
@@ -208,10 +215,10 @@ vc_api_task_uninit(vc_api_task task)
 		}						\
 	} while (0)
 
-#define _clr_str(k) \
+#define _clr_str(k)						\
 	do {							\
 		if (opts->k)					\
-			free_safe_mem(opts->k);			\
+		free_safe_mem(opts->k);				\
 		opts->k = NULL;					\
 	} while (0)
 
@@ -253,12 +260,13 @@ vc_api_task_set(vc_api_task task, const char *key, ...)
 		    task->op == VC_OP_INFO || task->op == VC_OP_MAP;
 
 		if (_match(key, "pim") && (create_info_or_map ||
-		    task->op == VC_OP_MODIFY || task->op == VC_OP_RESTORE))
+		    task->op == VC_OP_MODIFY || task->op == VC_OP_RESTORE)) {
 			option = &opts->pim;
-		else if (_match(key, "h_pim") && create_info_or_map)
+		} else if (_match(key, "h_pim") && create_info_or_map) {
 			option = &opts->h_pim;
-		else if (_match(key, "new_pim") && task->op == VC_OP_MODIFY)
+		} else if (_match(key, "new_pim") && task->op == VC_OP_MODIFY) {
 			option = &opts->new_pim;
+		}
 
 		if (pim < 0 || pim > MAX_PIM_VALUE || option == NULL) {
 			errno = EINVAL;
@@ -268,22 +276,25 @@ vc_api_task_set(vc_api_task task, const char *key, ...)
 		}
 	} else if (_match(key, "fde")) {
 		i = va_arg(ap, int);
-		if (i)
+		if (i) {
 			opts->flags |= VC_FLAG_FDE;
-		else
+		} else {
 			opts->flags &= ~VC_FLAG_FDE;
+		}
 	} else if (_match(key, "use_backup_header")) {
 		i = va_arg(ap, int);
-		if (i)
+		if (i) {
 			opts->flags |= VC_FLAG_BACKUP;
-		else
+		} else {
 			opts->flags &= ~VC_FLAG_BACKUP;
+		}
 	} else if (_match(key, "allow_trim")) {
 		i = va_arg(ap, int);
-		if (i)
+		if (i) {
 			opts->flags |= VC_FLAG_ALLOW_TRIM;
-		else
+		} else {
 			opts->flags &= ~VC_FLAG_ALLOW_TRIM;
+		}
 	} else if (_match(key, "hidden_size_bytes")) {
 		i64 = va_arg(ap, int64_t);
 		opts->hidden_size_bytes = (disksz_t)i64;
@@ -456,22 +467,22 @@ out:
 	return r;
 }
 
-#define _not_null(x) \
+#define _not_null(x)		\
 	if (opts->x == NULL) {	\
 		return -1;	\
 	}
 
-#define _null(x) \
+#define _null(x)		\
 	if (opts->x != NULL) {	\
 		return -1;	\
 	}
 
-#define _zero(x) \
+#define _zero(x)		\
 	if (opts->x != 0) {	\
 		return -1;	\
 	}
 
-#define _not_set(x) \
+#define _not_set(x)				\
 	if (VC_FLAG_SET(opts->flags, x)) {	\
 		return -1;			\
 	}
@@ -643,8 +654,9 @@ static
 int
 _opts_check_restore(struct vcplay_opts *opts)
 {
-	if ((_opts_check_modify(opts)) < 0)
+	if ((_opts_check_modify(opts)) < 0) {
 		return -1;
+	}
 
 	_null(new_prf_algo);
 	_zero(n_newkeyfiles);
@@ -772,10 +784,11 @@ vc_api_task_info_get(vc_api_task task, const char *key, ...)
 		s[sz-1] = '\0';
 	} else if (_match(key, "prf")) {
 		s = va_arg(ap, char *);
-		if (info->pbkdf_prf)
+		if (info->pbkdf_prf) {
 			strncpy(s, info->pbkdf_prf->name, sz);
-		else
+		} else {
 			strncpy(s, "(unknown)", sz);
+		}
 		s[sz-1] = '\0';
 	} else if (_match(key, "key_bits")) {
 		if (sz != sizeof(int)) {
@@ -792,10 +805,11 @@ vc_api_task_info_get(vc_api_task task, const char *key, ...)
 			goto out;
 		}
 		i64p = va_arg(ap, int64_t *);
-		if (info->hdr)
+		if (info->hdr) {
 			*i64p = (int64_t)info->size * (int64_t)info->hdr->sec_sz;
-		else
+		} else {
 			*i64p = (int64_t)info->size * (int64_t)info->blk_sz;
+		}
 	} else if (_match(key, "iv_offset")) {
 		if (sz != sizeof(int64_t)) {
 			errno = EFAULT;
@@ -803,10 +817,11 @@ vc_api_task_info_get(vc_api_task task, const char *key, ...)
 			goto out;
 		}
 		i64p = va_arg(ap, int64_t *);
-		if (info->hdr)
+		if (info->hdr) {
 			*i64p = (int64_t)info->skip * (int64_t)info->hdr->sec_sz;
-		else
+		} else {
 			*i64p = (int64_t)info->skip * (int64_t)info->blk_sz;
+		}
 	} else if (_match(key, "block_offset")) {
 		if (sz != sizeof(int64_t)) {
 			errno = EFAULT;
@@ -814,10 +829,11 @@ vc_api_task_info_get(vc_api_task task, const char *key, ...)
 			goto out;
 		}
 		i64p = va_arg(ap, int64_t *);
-		if (info->hdr)
+		if (info->hdr) {
 			*i64p = (int64_t)info->offset * (int64_t)info->hdr->sec_sz;
-		else
+		} else {
 			*i64p = (int64_t)info->offset * (int64_t)info->blk_sz;
+		}
 	} else {
 		r = VC_ERR_UNIMPL;
 	}

@@ -106,8 +106,9 @@ vc_encrypt(struct vc_cipher_chain *cipher_chain, unsigned char *key,
 
 	chain_start = cipher_chain;
 
-	if ((err = vc_cipher_chain_populate_keys(cipher_chain, key)))
+	if ((err = vc_cipher_chain_populate_keys(cipher_chain, key))) {
 		return err;
+	}
 
 #ifdef DEBUG
 	printf("vc_encrypt: starting chain\n");
@@ -155,8 +156,9 @@ vc_decrypt(struct vc_cipher_chain *cipher_chain, unsigned char *key,
 
 	chain_start = cipher_chain;
 
-	if ((err = vc_cipher_chain_populate_keys(cipher_chain, key)))
+	if ((err = vc_cipher_chain_populate_keys(cipher_chain, key))) {
 		return err;
+	}
 
 #ifdef DEBUG
 	printf("vc_decrypt: starting chain!\n");
@@ -166,8 +168,9 @@ vc_decrypt(struct vc_cipher_chain *cipher_chain, unsigned char *key,
 	 * Now process the actual decryption, in reverse cascade order; so
 	 * first find the last element in the chain.
 	 */
-	for (; cipher_chain->next != NULL; cipher_chain = cipher_chain->next)
+	for (; cipher_chain->next != NULL; cipher_chain = cipher_chain->next) {
 		;
+	}
 	for (;
 	    cipher_chain != NULL;
 	    cipher_chain = cipher_chain->prev) {
@@ -247,8 +250,9 @@ apply_keyfiles(unsigned char *pass, size_t pass_memsz, const char *keyfiles[],
 			kpool[kpool_idx++] += (unsigned char)(crc);
 
 			/* Wrap around */
-			if (kpool_idx == KPOOL_SZ)
+			if (kpool_idx == KPOOL_SZ) {
 				kpool_idx = 0;
+			}
 		}
 
 		free_safe_mem(kdata);
@@ -258,8 +262,9 @@ apply_keyfiles(unsigned char *pass, size_t pass_memsz, const char *keyfiles[],
 	printf("Applying kpool to passphrase\n");
 #endif
 	/* Apply keyfile pool to passphrase */
-	for (i = 0; i < KPOOL_SZ; i++)
+	for (i = 0; i < KPOOL_SZ; i++) {
 		pass[i] += kpool[i];
+	}
 
 	free_safe_mem(kpool);
 

@@ -35,35 +35,35 @@
 #define MAX_BLKSZ		4096
 #define MAX_KEYSZ		192
 #define HDRSZ			512
-#define HDR_OFFSET_SYS		31744	/* 512 * (63 -1) */
+#define HDR_OFFSET_SYS		31744           /* 512 * (63 -1) */
 #define TRUECRYPT_SIG		"TRUE"
 #define VERACRYPT_SIG		"VERA"
-#define VERACRYPT_MIN_VER	0x0b01	/* 01 0b on disk, read as little-endian */
+#define VERACRYPT_MIN_VER	0x0b01          /* 01 0b on disk, read as little-endian */
 #define MAX_PASSSZ		64
-#define DEFAULT_PIM_VALUE	485	/* Equivalent to 500,000 PBKDF2 iterations. */
+#define DEFAULT_PIM_VALUE	485             /* Equivalent to 500,000 PBKDF2 iterations. */
 #define PIM_ITERATIONS(pim)	(15000 + (pim) * 1000)
-#define MAX_PIM_VALUE		2147468	/* VeraCrypt limit for a signed 32-bit iteration count */
+#define MAX_PIM_VALUE		2147468         /* VeraCrypt limit for a signed 32-bit iteration count */
 #define PASS_BUFSZ		256
 #define KPOOL_SZ		64
-#define MAX_KFILE_SZ		1048576	/* 1 MB */
+#define MAX_KFILE_SZ		1048576         /* 1 MB */
 #define MAX_KEYFILES		256
 #define HDR_OFFSET_HIDDEN	65536
 #define BACKUP_HDR_HIDDEN_OFFSET_END	65536
 #define BACKUP_HDR_OFFSET_END	131072
 #define SALT_LEN		64
-#define VOL_RSVD_BYTES_START	(256*512) /* Reserved bytes at vol. start */
-#define VOL_RSVD_BYTES_END	(256*512) /* Reserved bytes at vol. end */
+#define VOL_RSVD_BYTES_START	(256*512)       /* Reserved bytes at vol. start */
+#define VOL_RSVD_BYTES_END	(256*512)       /* Reserved bytes at vol. end */
 #define MIN_VOL_BYTES		(VOL_RSVD_BYTES_START + VOL_RSVD_BYTES_END)
 
 #define MAX_CIPHER_CHAINS	64
 #define DEFAULT_RETRIES		3
-#define ERASE_BUFFER_SIZE	4*1024*1024 /* 4 MB */
+#define ERASE_BUFFER_SIZE	4*1024*1024     /* 4 MB */
 
 /* TrueCrypt Volume flags */
-#define VC_VOLFLAG_SYSTEM	0x01	/* system encryption */
-#define VC_VOLFLAG_INPLACE	0x02	/* non-system in-place-encrypted volume */
+#define VC_VOLFLAG_SYSTEM	0x01            /* system encryption */
+#define VC_VOLFLAG_INPLACE	0x02            /* non-system in-place-encrypted volume */
 
-#define VC_VOLFLAG_SET(f, x)	((f & VC_VOLFLAG_##x) == VC_VOLFLAG_##x)
+#define VC_VOLFLAG_SET(f, x)	((f & VC_VOLFLAG_ ## x) == VC_VOLFLAG_ ## x)
 
 #define LOG_BUFFER_SZ		1024
 #if 0
@@ -124,31 +124,31 @@ struct vc_cipher_chain {
 };
 
 struct vc_hdr_enc {
-	unsigned char salt[SALT_LEN];	/* Salt for PBKDF */
-	unsigned char enc[448];		/* Encrypted part of the header */
+	unsigned char salt[SALT_LEN];   /* Salt for PBKDF */
+	unsigned char enc[448];         /* Encrypted part of the header */
 } __attribute__((__packed__));
 
 struct vc_hdr_dec {
-	char		signature[4];	/* ASCII signature "TRUE" or "VERA" */
-	uint16_t	version;		/* Volume header format version */
+	char		signature[4];   /* ASCII signature "TRUE" or "VERA" */
+	uint16_t	version;        /* Volume header format version */
 	uint16_t	min_version;
-	uint32_t	crc_keys;	/* CRC32 of the key section */
-	uint64_t	vol_ctime;	/* Volume creation time */
-	uint64_t	hdr_ctime;	/* Header creation time */
-	uint64_t	sz_hidvol;	/* Size of hidden volume (set to zero
-					   in non-hidden volumes) */
-	uint64_t	sz_vol;		/* Size of volume */
-	uint64_t	off_mk_scope;	/* Byte offset of the start of the
-					   master key scope */
-	uint64_t	sz_mk_scope;	/* Size of the encrypted area within
-					   the master key scope */
-	uint32_t	flags;		/* Flag bits
-					   (bit 0: system encryption;
-					   bit 1: non-system in-place-encrypted volume;
-					   bits 2–31 are reserved) */
-	uint32_t	sec_sz;		/* Sector size (in bytes) */
+	uint32_t	crc_keys;       /* CRC32 of the key section */
+	uint64_t	vol_ctime;      /* Volume creation time */
+	uint64_t	hdr_ctime;      /* Header creation time */
+	uint64_t	sz_hidvol;      /* Size of hidden volume (set to zero
+	                                   in non-hidden volumes) */
+	uint64_t	sz_vol;         /* Size of volume */
+	uint64_t	off_mk_scope;   /* Byte offset of the start of the
+	                                   master key scope */
+	uint64_t	sz_mk_scope;    /* Size of the encrypted area within
+	                                   the master key scope */
+	uint32_t	flags;          /* Flag bits
+	                                   (bit 0: system encryption;
+	                                   bit 1: non-system in-place-encrypted volume;
+	                                   bits 2–31 are reserved) */
+	uint32_t	sec_sz;         /* Sector size (in bytes) */
 	unsigned char	unused3[120];
-	uint32_t	crc_dhdr;	/* CRC32 of dec. header (except keys) */
+	uint32_t	crc_dhdr;       /* CRC32 of dec. header (except keys) */
 	unsigned char	keys[256];
 } __attribute__((__packed__));
 
@@ -165,11 +165,11 @@ struct vcplay_info {
 
 	uint32_t blk_sz;
 
-	off_t start;	/* Logical volume offset in table (in blk_sz blocks) */
-	disksz_t size;	/* Volume size (in blk_sz blocks) */
+	off_t start;    /* Logical volume offset in table (in blk_sz blocks) */
+	disksz_t size;  /* Volume size (in blk_sz blocks) */
 
-	off_t skip;	/* IV offset (in blk_sz blocks) */
-	off_t offset;	/* Block offset (in blk_sz blocks) */
+	off_t skip;     /* IV offset (in blk_sz blocks) */
+	off_t offset;   /* Block offset (in blk_sz blocks) */
 
 	/* Populated by dm_setup */
 	uuid_t uuid;
@@ -178,17 +178,17 @@ struct vcplay_info {
 };
 
 #define INFO_TO_DM_BLOCKS(info, memb) \
-    (((info)->memb * (uint64_t)((info)->blk_sz))/512)
+	(((info)->memb * (uint64_t)((info)->blk_sz))/512)
 
 struct vcplay_dm_table {
-	char device[PATH_MAX];	/* Underlying device */
-	char target[256];	/* DM Target type */
-	off_t start;		/* Logical volume offset in table */
-	disksz_t size;		/* Volume size */
+	char device[PATH_MAX];  /* Underlying device */
+	char target[256];       /* DM Target type */
+	off_t start;            /* Logical volume offset in table */
+	disksz_t size;          /* Volume size */
 
-	char cipher[256];	/* Cipher */
-	off_t skip;		/* IV offset */
-	off_t offset;		/* Block offset */
+	char cipher[256];       /* Cipher */
+	off_t skip;             /* IV offset */
+	off_t offset;           /* Block offset */
 };
 
 
@@ -208,14 +208,14 @@ struct vcplay_opts {
 	const char	*passphrase;
 	const char	*h_passphrase;
 	int		pim;
-	int		h_pim;		/* -1 when omitted */
+	int		h_pim;          /* -1 when omitted */
 	int		interactive;
 	int		weak_keys_and_salt;
 
 	/* Options for create */
 	int		hidden;
 	disksz_t	hidden_size_bytes;
-	int		secure_erase; /* XXX: default to 1! */
+	int		secure_erase;   /* XXX: default to 1! */
 
 	/* Options for map, info_mapped */
 	const char	*map_name;
@@ -224,7 +224,7 @@ struct vcplay_opts {
 	int		flags;
 	const char	*sys_dev;
 	int		protect_hidden;
-	int		retries;	/* XXX: default to DEFAULT_RETRIES */
+	int		retries;        /* XXX: default to DEFAULT_RETRIES */
 	time_t		timeout;
 	int		prompt_passphrase;
 
@@ -232,7 +232,7 @@ struct vcplay_opts {
 	const char	*h_hdr_file_in;
 
 	/* Options for modify only */
-	int		new_pim;	/* -1 when omitted */
+	int		new_pim;        /* -1 when omitted */
 	struct pbkdf_prf_algo	*new_prf_algo;
 	const char	*new_passphrase;
 	const char	*hdr_file_out;

@@ -62,8 +62,9 @@ static
 void
 sig_handler(int sig)
 {
-	if ((sig == SIGUSR1 || sig == SIGINFO) && (summary_fn != NULL))
+	if ((sig == SIGUSR1 || sig == SIGINFO) && (summary_fn != NULL)) {
 		summary_fn();
+	}
 }
 
 static
@@ -268,13 +269,13 @@ static struct option longopts[] = {
 	{ 0 },
 };
 
-#define _set_str_opt(opt) \
+#define _set_str_opt(opt)							\
 	do {									\
 		if ((opts->opt = strdup_safe_mem(optarg)) == NULL) {		\
 			fprintf(stderr, "Could not allocate safe mem.\n");	\
 			exit(EXIT_FAILURE);					\
 		}								\
-	} while(0)
+	} while (0)
 
 int
 main(int argc, char *argv[])
@@ -304,26 +305,30 @@ main(int argc, char *argv[])
 
 	while ((ch = getopt_long(argc, argv, "a:b:cd:ef:ghij:k:m:pPs:tu:vwx:y:z",
 	    longopts, NULL)) != -1) {
-		switch(ch) {
+		switch (ch) {
 		case 'a':
-			if (opts->prf_algo != NULL)
+			if (opts->prf_algo != NULL) {
 				usage();
+			}
 			if ((opts->prf_algo = check_prf_algo(optarg, 0, 0)) == NULL) {
-				if (strcmp(optarg, "help") == 0)
+				if (strcmp(optarg, "help") == 0) {
 					exit(EXIT_SUCCESS);
-				else
+				} else {
 					usage();
+				}
 				/* NOT REACHED */
 			}
 			break;
 		case 'b':
-			if (opts->cipher_chain != NULL)
+			if (opts->cipher_chain != NULL) {
 				usage();
+			}
 			if ((opts->cipher_chain = check_cipher_chain(optarg, 0)) == NULL) {
-				if (strcmp(optarg, "help") == 0)
+				if (strcmp(optarg, "help") == 0) {
 					exit(EXIT_SUCCESS);
-				else
+				} else {
 					usage();
+				}
 				/* NOT REACHED */
 			}
 			break;
@@ -379,31 +384,35 @@ main(int argc, char *argv[])
 		case 'v':
 			printf("vcplay v%d.%d\n", MAJ_VER, MIN_VER);
 			exit(EXIT_SUCCESS);
-			/* NOT REACHED */
+		/* NOT REACHED */
 		case 'w':
 			fprintf(stderr, "WARNING: Using urandom as source of "
 			    "entropy for key material is a really bad idea.\n");
 			opts->weak_keys_and_salt = 1;
 			break;
 		case 'x':
-			if (opts->h_prf_algo != NULL)
+			if (opts->h_prf_algo != NULL) {
 				usage();
+			}
 			if ((opts->h_prf_algo = check_prf_algo(optarg, 0, 0)) == NULL) {
-				if (strcmp(optarg, "help") == 0)
+				if (strcmp(optarg, "help") == 0) {
 					exit(EXIT_SUCCESS);
-				else
+				} else {
 					usage();
+				}
 				/* NOT REACHED */
 			}
 			break;
 		case 'y':
-			if (opts->h_cipher_chain != NULL)
+			if (opts->h_cipher_chain != NULL) {
 				usage();
+			}
 			if ((opts->h_cipher_chain = check_cipher_chain(optarg, 0)) == NULL) {
-				if (strcmp(optarg, "help") == 0)
+				if (strcmp(optarg, "help") == 0) {
 					exit(EXIT_SUCCESS);
-				else
+				} else {
 					usage();
+				}
 				/* NOT REACHED */
 			}
 			break;
@@ -443,12 +452,13 @@ main(int argc, char *argv[])
 			if ((pim = get_pim(optarg)) < 0) {
 				return EXIT_FAILURE;
 			}
-			if (ch == FLAG_LONG_PIM_HIDDEN)
+			if (ch == FLAG_LONG_PIM_HIDDEN) {
 				opts->h_pim = pim;
-			else if (ch == FLAG_LONG_NEW_PIM)
+			} else if (ch == FLAG_LONG_NEW_PIM) {
 				opts->new_pim = pim;
-			else
+			} else {
 				opts->pim = pim;
+			}
 			break;
 		}
 		case FLAG_LONG_USE_BACKUP:
@@ -472,13 +482,15 @@ main(int argc, char *argv[])
 			}
 			break;
 		case FLAG_LONG_MOD_PRF:
-			if (opts->new_prf_algo != NULL)
+			if (opts->new_prf_algo != NULL) {
 				usage();
+			}
 			if ((opts->new_prf_algo = check_prf_algo(optarg, 0, 0)) == NULL) {
-				if (strcmp(optarg, "help") == 0)
+				if (strcmp(optarg, "help") == 0) {
 					exit(EXIT_SUCCESS);
-				else
+				} else {
 					usage();
+				}
 				/* NOT REACHED */
 			}
 			break;

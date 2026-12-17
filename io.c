@@ -95,8 +95,8 @@ float
 get_random_read_progress(void)
 {
 	return (get_random_total_bytes == 0) ? 0.0 :
-	    (1.0 * get_random_read_bytes) /
-	    (1.0 * get_random_total_bytes) * 100.0;
+	       (1.0 * get_random_read_bytes) /
+	       (1.0 * get_random_total_bytes) * 100.0;
 }
 
 static
@@ -115,7 +115,7 @@ get_random(unsigned char *buf, size_t len, int weak)
 	ssize_t r;
 	size_t rd = 0;
 	size_t sz;
-	struct timespec ts = { .tv_sec = 0, .tv_nsec = 10000000 }; /* 10 ms */
+	struct timespec ts = { .tv_sec = 0, .tv_nsec = 10000000 };      /* 10 ms */
 
 
 	if ((fd = open((weak) ? "/dev/urandom" : "/dev/random", O_RDONLY)) < 0) {
@@ -132,8 +132,9 @@ get_random(unsigned char *buf, size_t len, int weak)
 	while (rd < len) {
 		get_random_read_bytes = rd;
 
-		if ((len - rd) < sz)
+		if ((len - rd) < sz) {
 			sz = (len - rd);
+		}
 
 		if ((r = read(fd, buf+rd, sz)) < 0) {
 			vc_log(1, "Error reading from /dev/random(%d): %s\n",
@@ -161,8 +162,8 @@ float
 get_secure_erase_progress(void)
 {
 	return (secure_erase_total_bytes == 0) ? 0.0 :
-	    (1.0 * secure_erase_erased_bytes) /
-	    (1.0 * secure_erase_total_bytes) * 100.0;
+	       (1.0 * secure_erase_erased_bytes) /
+	       (1.0 * secure_erase_total_bytes) * 100.0;
 }
 
 static
@@ -207,8 +208,9 @@ secure_erase(const char *dev, disksz_t bytes, size_t blksz)
 	while (erased < bytes) {
 		secure_erase_erased_bytes = erased;
 		/* Switch to block size when not much is remaining */
-		if ((bytes - erased) <= ERASE_BUFFER_SIZE)
+		if ((bytes - erased) <= ERASE_BUFFER_SIZE) {
 			sz = blksz;
+		}
 
 		if ((r = read(fd_rand, buf, sz)) < 0) {
 			vc_log(1, "Error reading from /dev/urandom\n");
@@ -219,8 +221,9 @@ secure_erase(const char *dev, disksz_t bytes, size_t blksz)
 			return -1;
 		}
 
-		if (r < (ssize_t)blksz)
+		if (r < (ssize_t)blksz) {
 			continue;
+		}
 
 		if ((w = write(fd, buf, r)) < 0) {
 			vc_log(1, "Error writing to %s\n", dev);
@@ -312,7 +315,7 @@ write_to_disk(const char *dev, off_t offset, size_t blksz, void *mem,
 	/* Align to block sizes */
 	internal_off = offset % blksz;
 #ifdef DEBUG
-	printf("offset: %"PRIu64", internal offset: %"PRIu64"\n",
+	printf("offset: %" PRIu64 ", internal offset: %" PRIu64 "\n",
 	    (uint64_t)offset, (uint64_t)internal_off);
 #endif
 	offset = (offset/blksz) * blksz;
@@ -353,8 +356,9 @@ write_to_disk(const char *dev, off_t offset, size_t blksz, void *mem,
 
 	close(fd);
 
-	if (mem_buf != NULL)
+	if (mem_buf != NULL) {
 		free_safe_mem(mem_buf);
+	}
 	return 0;
 }
 
@@ -580,9 +584,10 @@ read_passphrase(const char *prompt, char *pass, size_t passlen, size_t bufsz, ti
 	}
 
 	/* Warn about passphrase trimming */
-	if (strlen(pass) > MAX_PASSSZ)
+	if (strlen(pass) > MAX_PASSSZ) {
 		vc_log(0, "WARNING: Passphrase is being trimmed to %zu "
 		    "characters, discarding rest.\n", passlen);
+	}
 
 	/* Cut off after passlen characters */
 	pass[passlen] = '\0';

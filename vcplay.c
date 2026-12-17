@@ -77,19 +77,21 @@ vc_log(int is_err, const char *fmt, ...)
 	va_list ap;
 	FILE *fp;
 
-	if (is_err)
+	if (is_err) {
 		fp = stderr;
-	else
+	} else {
 		fp = stdout;
+	}
 
-        va_start(ap, fmt);
+	va_start(ap, fmt);
 
 	vsnprintf(vc_internal_log_buffer, LOG_BUFFER_SZ, fmt, ap);
 
 	va_end(ap);
 
-	if (vc_internal_verbose)
-	    fprintf(fp, "%s", vc_internal_log_buffer);
+	if (vc_internal_verbose) {
+		fprintf(fp, "%s", vc_internal_log_buffer);
+	}
 }
 
 /* Supported algorithms */
@@ -157,7 +159,7 @@ vc_build_cipher_chains(void)
 		while (valid_cipher_chains[i][k] != NULL) {
 			if ((elem = alloc_safe_mem(sizeof(*elem))) == NULL) {
 				vc_log(1, "Error allocating memory for "
-				   "cipher chain\n");
+				    "cipher chain\n");
 				return -1;
 			}
 
@@ -178,8 +180,9 @@ vc_build_cipher_chains(void)
 
 			/* Initialize other fields */
 			elem->cipher = check_cipher(valid_cipher_chains[i][k], 0);
-			if (elem->cipher == NULL)
+			if (elem->cipher == NULL) {
 				return -1;
+			}
 
 			elem->key = NULL;
 
@@ -228,14 +231,16 @@ vc_dup_cipher_chain(struct vc_cipher_chain *src)
 			memcpy(elem->key, src->key, src->cipher->klen);
 		}
 
-		if (first == NULL)
+		if (first == NULL) {
 			first = elem;
+		}
 
 		elem->next = NULL;
 		elem->prev = prev;
 
-		if (prev != NULL)
+		if (prev != NULL) {
 			prev->next = elem;
+		}
 
 		prev = elem;
 	}
@@ -252,8 +257,9 @@ vc_free_cipher_chain(struct vc_cipher_chain *chain)
 	while ((chain = next) != NULL) {
 		next = chain->next;
 
-		if (chain->key != NULL)
+		if (chain->key != NULL) {
 			free_safe_mem(chain->key);
+		}
 		free_safe_mem(chain);
 	}
 
@@ -265,8 +271,9 @@ vc_cipher_chain_length(struct vc_cipher_chain *chain)
 {
 	int len = 0;
 
-	for (; chain != NULL; chain = chain->next)
+	for (; chain != NULL; chain = chain->next) {
 		++len;
+	}
 
 	return len;
 }
@@ -308,8 +315,9 @@ print_hex(unsigned char *buf, off_t start, size_t len)
 {
 	size_t i;
 
-	for (i = start; i < start+len; i++)
+	for (i = start; i < start+len; i++) {
 		printf("%02x", buf[i]);
+	}
 
 	printf("\n");
 }
@@ -335,24 +343,24 @@ print_info(struct vcplay_info *info)
 		printf("CRC Key Data:\t\t%#x\n", info->hdr->crc_keys);
 		printf("Sector size:\t\t%d\n", info->hdr->sec_sz);
 		printf("Signature:\t\t%c%c%c%c\n", info->hdr->signature[0],
-		       info->hdr->signature[1], info->hdr->signature[2],
-		       info->hdr->signature[3]);
+		    info->hdr->signature[1], info->hdr->signature[2],
+		    info->hdr->signature[3]);
 	} else {
 		printf("Sector size:\t\t512\n");
 	}
 	printf("Volume size:\t\t%"DISKSZ_FMT" sectors\n", info->size);
 #if 0
 	/* Don't print this; it's always 0 and is rather confusing */
-	printf("Volume offset:\t\t%"PRIu64"\n", (uint64_t)info->start);
+	printf("Volume offset:\t\t%" PRIu64 "\n", (uint64_t)info->start);
 #endif
 
 #ifdef DEBUG
 	printf("Vol Flags:\t\t%d\n", info->volflags);
 #endif
 
-	printf("IV offset:\t\t%"PRIu64" sectors\n",
+	printf("IV offset:\t\t%" PRIu64 " sectors\n",
 	    (uint64_t)info->skip);
-	printf("Block offset:\t\t%"PRIu64" sectors\n",
+	printf("Block offset:\t\t%" PRIu64 " sectors\n",
 	    (uint64_t)info->offset);
 }
 
@@ -379,17 +387,18 @@ new_info(const char *dev, int flags, struct vc_cipher_chain *cipher_chain,
 	info->start = start;
 	info->hdr = hdr;
 	info->blk_sz = hdr->sec_sz;
-	info->size = hdr->sz_mk_scope / hdr->sec_sz;	/* volume size */
-	info->skip = hdr->off_mk_scope / hdr->sec_sz;	/* iv skip */
+	info->size = hdr->sz_mk_scope / hdr->sec_sz;    /* volume size */
+	info->skip = hdr->off_mk_scope / hdr->sec_sz;   /* iv skip */
 
 	info->volflags = hdr->flags;
 	info->flags = flags;
 
-	if (VC_FLAG_SET(flags, SYS))
-		info->offset = 0; /* offset is 0 for system volumes */
-	else
-		info->offset = hdr->off_mk_scope / hdr->sec_sz;	/* block offset */
+	if (VC_FLAG_SET(flags, SYS)) {
+		info->offset = 0;                               /* offset is 0 for system volumes */
+	} else {
+		info->offset = hdr->off_mk_scope / hdr->sec_sz; /* block offset */
 
+	}
 	/* Associate a key out of the key pool with each cipher in the chain */
 	error = vc_cipher_chain_populate_keys(cipher_chain, hdr->keys);
 	if (error) {
@@ -398,9 +407,10 @@ new_info(const char *dev, int flags, struct vc_cipher_chain *cipher_chain,
 	}
 
 	for (; cipher_chain != NULL; cipher_chain = cipher_chain->next) {
-		for (i = 0; i < cipher_chain->cipher->klen; i++)
+		for (i = 0; i < cipher_chain->cipher->klen; i++) {
 			sprintf(&cipher_chain->dm_key[i*2], "%02x",
 			    cipher_chain->key[i]);
+		}
 	}
 
 	vc_cipher_chain_free_keys(chain_start);
@@ -411,10 +421,12 @@ new_info(const char *dev, int flags, struct vc_cipher_chain *cipher_chain,
 int
 free_info(struct vcplay_info *info)
 {
-	if (info->cipher_chain)
+	if (info->cipher_chain) {
 		vc_free_cipher_chain(info->cipher_chain);
-	if (info->hdr)
+	}
+	if (info->hdr) {
 		free_safe_mem(info->hdr);
+	}
 
 	free_safe_mem(info);
 
@@ -428,8 +440,9 @@ adjust_info(struct vcplay_info *info, struct vcplay_info *hinfo)
 	const struct vc_hdr_dec *hidden = hinfo->hdr;
 	uint64_t outer_prefix_bytes;
 
-	if (hidden->sz_hidvol == 0 || hidden->off_mk_scope <= outer->off_mk_scope)
+	if (hidden->sz_hidvol == 0 || hidden->off_mk_scope <= outer->off_mk_scope) {
 		return 1;
+	}
 
 	/*
 	 * The outer mapping ends where the hidden data begins. The distance
@@ -441,8 +454,9 @@ adjust_info(struct vcplay_info *info, struct vcplay_info *hinfo)
 	outer_prefix_bytes = hidden->off_mk_scope - outer->off_mk_scope;
 	if (outer_prefix_bytes > outer->sz_mk_scope ||
 	    hidden->sz_hidvol > outer->sz_mk_scope - outer_prefix_bytes ||
-	    outer_prefix_bytes % info->blk_sz != 0)
+	    outer_prefix_bytes % info->blk_sz != 0) {
 		return 1;
+	}
 
 	info->size = outer_prefix_bytes / info->blk_sz;
 	return 0;
@@ -468,10 +482,12 @@ apply_pim(struct pbkdf_prf_algo *prf, int pim, int show_pim_warning)
 {
 	int iterations;
 
-	if (pim <= 0)
+	if (pim <= 0) {
 		return 0;
-	if (!supports_pim(prf))
+	}
+	if (!supports_pim(prf)) {
 		return EINVAL;
+	}
 	iterations = PIM_ITERATIONS(pim);
 	if (show_pim_warning) {
 		warn_low_pim(iterations, prf->iteration_count);
@@ -542,8 +558,8 @@ process_hdr(const char *dev, int flags, unsigned char *pass, int passlen,
 			if (verify_hdr(dhdr, &prf)) {
 #ifdef DEBUG
 				printf("signature: %.4s, version: %d, min_version: %d, "
-				    "crc_keys: %d, sz_vol: %"PRIu64", "
-				    "off_mk_scope: %"PRIu64", sz_mk_scope: %"PRIu64", "
+				    "crc_keys: %d, sz_vol: %" PRIu64 ", "
+				    "off_mk_scope: %" PRIu64 ", sz_mk_scope: %" PRIu64 ", "
 				    "flags: %d, sec_sz: %d crc_dhdr: %d\n",
 				    dhdr->signature, dhdr->version, dhdr->min_version,
 				    dhdr->crc_keys, dhdr->sz_vol, dhdr->off_mk_scope,
@@ -560,8 +576,9 @@ process_hdr(const char *dev, int flags, unsigned char *pass, int passlen,
 
 	free_safe_mem(key);
 
-	if (!found)
+	if (!found) {
 		return EINVAL;
+	}
 
 	if ((info = new_info(dev, flags, cipher_chain,
 	    &pbkdf_prf_algos[i-1], dhdr, 0)) == NULL) {
@@ -599,17 +616,20 @@ create_volume(struct vcplay_opts *opts)
 	pass = h_pass = pass_again = NULL;
 	ehdr = hehdr = NULL;
 	ehdr_backup = hehdr_backup = NULL;
-	ret = -1; /* Default to returning error */
+	ret = -1;       /* Default to returning error */
 
-	if (opts->cipher_chain == NULL)
+	if (opts->cipher_chain == NULL) {
 		opts->cipher_chain = vc_cipher_chains[0];
+	}
 
-	if (opts->h_cipher_chain == NULL)
+	if (opts->h_cipher_chain == NULL) {
 		opts->h_cipher_chain = opts->cipher_chain;
+	}
 
 	base_prf = &pbkdf_prf_algos[DEFAULT_PRF_ALGO_IDX];
-	if (opts->prf_algo != NULL)
+	if (opts->prf_algo != NULL) {
 		base_prf = opts->prf_algo;
+	}
 
 	outer_prf = *base_prf;
 	if (apply_pim(&outer_prf, opts->pim, 1) != 0) {
@@ -620,8 +640,9 @@ create_volume(struct vcplay_opts *opts)
 
 	if (opts->hidden) {
 		hidden_prf = *base_prf;
-		if (opts->h_prf_algo != NULL)
+		if (opts->h_prf_algo != NULL) {
 			hidden_prf = *opts->h_prf_algo;
+		}
 
 		if (apply_pim(&hidden_prf, opts->h_pim, 1) != 0) {
 			vc_log(1, "A positive PIM for the hidden volume requires a VeraCrypt PRF\n");
@@ -643,7 +664,7 @@ create_volume(struct vcplay_opts *opts)
 
 	if (opts->interactive) {
 		if (((pass = alloc_safe_mem(PASS_BUFSZ)) == NULL) ||
-		   ((pass_again = alloc_safe_mem(PASS_BUFSZ)) == NULL)) {
+		    ((pass_again = alloc_safe_mem(PASS_BUFSZ)) == NULL)) {
 			vc_log(1, "could not allocate safe passphrase memory\n");
 			goto out;
 		}
@@ -689,16 +710,16 @@ create_volume(struct vcplay_opts *opts)
 	if (opts->hidden) {
 		if (opts->interactive) {
 			if (((h_pass = alloc_safe_mem(PASS_BUFSZ)) == NULL) ||
-			   ((pass_again = alloc_safe_mem(PASS_BUFSZ)) == NULL)) {
+			    ((pass_again = alloc_safe_mem(PASS_BUFSZ)) == NULL)) {
 				vc_log(1, "could not allocate safe "
 				    "passphrase memory\n");
 				goto out;
 			}
 
 			if ((error = read_passphrase("Passphrase for hidden volume: ",
-			   h_pass, MAX_PASSSZ, PASS_BUFSZ, 0) ||
-			   (read_passphrase("Repeat passphrase: ", pass_again,
-			   MAX_PASSSZ, PASS_BUFSZ, 0)))) {
+			    h_pass, MAX_PASSSZ, PASS_BUFSZ, 0) ||
+			    (read_passphrase("Repeat passphrase: ", pass_again,
+			    MAX_PASSSZ, PASS_BUFSZ, 0)))) {
 				vc_log(1, "could not read passphrase\n");
 				goto out;
 			}
@@ -792,8 +813,9 @@ create_volume(struct vcplay_opts *opts)
 	if (opts->interactive) {
 		/* Show summary and ask for confirmation */
 		printf("Summary of actions:\n");
-		if (opts->secure_erase)
+		if (opts->secure_erase) {
 			printf(" - Completely erase *EVERYTHING* on %s\n", opts->dev);
+		}
 		printf(" - Create %svolume on %s\n", opts->hidden?("outer "):"", opts->dev);
 		if (opts->hidden) {
 			printf(" - Create hidden volume of %"DISKSZ_FMT" bytes at end of "
@@ -819,16 +841,18 @@ create_volume(struct vcplay_opts *opts)
 		vc_log(0, "Securely erasing the volume...\nThis process may take "
 		    "some time depending on the size of the volume\n");
 
-		if (opts->state_change_fn)
+		if (opts->state_change_fn) {
 			opts->state_change_fn(opts->api_ctx, "secure_erase", 1);
+		}
 
 		if ((error = secure_erase(opts->dev, blocks * blksz, blksz)) != 0) {
 			vc_log(1, "could not securely erase device %s\n", opts->dev);
 			goto out;
 		}
 
-		if (opts->state_change_fn)
+		if (opts->state_change_fn) {
 			opts->state_change_fn(opts->api_ctx, "secure_erase", 0);
+		}
 	}
 
 	vc_log(0, "Creating volume headers...\nDepending on your system, this "
@@ -841,8 +865,9 @@ create_volume(struct vcplay_opts *opts)
 		    "what you want.\n");
 	}
 
-	if (opts->state_change_fn)
+	if (opts->state_change_fn) {
 		opts->state_change_fn(opts->api_ctx, "create_header", 1);
+	}
 
 	/* create encrypted headers */
 	ehdr = create_hdr((unsigned char *)pass,
@@ -867,8 +892,9 @@ create_volume(struct vcplay_opts *opts)
 		}
 	}
 
-	if (opts->state_change_fn)
+	if (opts->state_change_fn) {
 		opts->state_change_fn(opts->api_ctx, "create_header", 0);
+	}
 
 	vc_log(0, "Writing volume headers to disk...\n");
 
@@ -908,20 +934,27 @@ create_volume(struct vcplay_opts *opts)
 	ret = 0;
 
 out:
-	if (pass)
+	if (pass) {
 		free_safe_mem(pass);
-	if (h_pass)
+	}
+	if (h_pass) {
 		free_safe_mem(h_pass);
-	if (pass_again)
+	}
+	if (pass_again) {
 		free_safe_mem(pass_again);
-	if (ehdr)
+	}
+	if (ehdr) {
 		free_safe_mem(ehdr);
-	if (hehdr)
+	}
+	if (hehdr) {
 		free_safe_mem(hehdr);
-	if (ehdr_backup)
+	}
+	if (ehdr_backup) {
 		free_safe_mem(ehdr_backup);
-	if (hehdr_backup)
+	}
+	if (hehdr_backup) {
 		free_safe_mem(hehdr_backup);
+	}
 
 	return ret;
 }
@@ -958,10 +991,11 @@ info_map_common(struct vcplay_opts *opts, char *passphrase_out,
 		return NULL;
 	}
 
-	if (opts->retries < 1)
+	if (opts->retries < 1) {
 		retries = 1;
-	else
+	} else {
 		retries = opts->retries;
+	}
 
 	/*
 	 * Add one retry so we can do a first try without asking for
@@ -979,8 +1013,7 @@ info_map_common(struct vcplay_opts *opts, char *passphrase_out,
 	ehdr = NULL;
 	pass = h_pass = NULL;
 
-	while ((info == NULL) && retries-- > 0)
-	{
+	while ((info == NULL) && retries-- > 0)	{
 		pass = h_pass = NULL;
 		ehdr = hehdr = NULL;
 		info = hinfo = NULL;
@@ -993,7 +1026,7 @@ info_map_common(struct vcplay_opts *opts, char *passphrase_out,
 		if (try_empty) {
 			pass[0] = '\0';
 		} else if (opts->interactive) {
-		        if ((error = read_passphrase("Passphrase: ", pass,
+			if ((error = read_passphrase("Passphrase: ", pass,
 			    MAX_PASSSZ, PASS_BUFSZ, opts->timeout))) {
 				vc_log(1, "could not read passphrase\n");
 				/* XXX: handle timeout differently? */
@@ -1028,7 +1061,7 @@ info_map_common(struct vcplay_opts *opts, char *passphrase_out,
 			}
 
 			if (opts->interactive) {
-			        if ((error = read_passphrase(
+				if ((error = read_passphrase(
 				    "Passphrase for hidden volume: ", h_pass,
 				    MAX_PASSSZ, PASS_BUFSZ, opts->timeout))) {
 					vc_log(1, "could not read passphrase\n");
@@ -1122,8 +1155,9 @@ info_map_common(struct vcplay_opts *opts, char *passphrase_out,
 
 		/* We need both to protect a hidden volume */
 		if (error || (opts->protect_hidden && hinfo == NULL)) {
-			if (!try_empty)
+			if (!try_empty) {
 				vc_log(1, "Incorrect password or unencrypted volume\n");
+			}
 
 			if (info) {
 				free_info(info);
@@ -1158,12 +1192,14 @@ info_map_common(struct vcplay_opts *opts, char *passphrase_out,
 		if (opts->protect_hidden) {
 			if (adjust_info(info, hinfo) != 0) {
 				vc_log(1, "Could not protect hidden volume\n");
-				if (info)
+				if (info) {
 					free_info(info);
+				}
 				info = NULL;
 
-				if (hinfo)
+				if (hinfo) {
 					free_info(hinfo);
+				}
 				hinfo = NULL;
 
 				goto out;
@@ -1183,22 +1219,28 @@ info_map_common(struct vcplay_opts *opts, char *passphrase_out,
 			    info->pbkdf_prf->iteration_count);
 		}
 		try_empty = 0;
-        }
+	}
 
 out:
-	if (hinfo)
+	if (hinfo) {
 		free_info(hinfo);
-	if (pass)
+	}
+	if (pass) {
 		free_safe_mem(pass);
-	if (h_pass)
+	}
+	if (h_pass) {
 		free_safe_mem(h_pass);
-	if (ehdr)
+	}
+	if (ehdr) {
 		free_safe_mem(ehdr);
-	if (hehdr)
+	}
+	if (hehdr) {
 		free_safe_mem(hehdr);
+	}
 
-	if (info != NULL)
+	if (info != NULL) {
 		info->hidden = is_hidden;
+	}
 
 	return info;
 }
@@ -1210,8 +1252,9 @@ info_mapped_volume(struct vcplay_opts *opts)
 
 	info = dm_info_map(opts->map_name);
 	if (info != NULL) {
-		if (opts->interactive)
+		if (opts->interactive) {
 			print_info(info);
+		}
 
 		free_info(info);
 
@@ -1233,8 +1276,9 @@ info_volume(struct vcplay_opts *opts)
 	info = info_map_common(opts, NULL, 1);
 
 	if (info != NULL) {
-		if (opts->interactive)
+		if (opts->interactive) {
 			print_info(info);
+		}
 
 		free_info(info);
 
@@ -1253,8 +1297,9 @@ map_volume(struct vcplay_opts *opts)
 
 	info = info_map_common(opts, NULL, 1);
 
-	if (info == NULL)
+	if (info == NULL) {
 		return -1;
+	}
 
 	if ((error = dm_setup(opts->map_name, info)) != 0) {
 		if (error != ENOENT) {
@@ -1264,8 +1309,9 @@ map_volume(struct vcplay_opts *opts)
 		return -1;
 	}
 
-	if (opts->interactive)
+	if (opts->interactive) {
 		printf("All ok!\n");
+	}
 
 	free_info(info);
 
@@ -1318,8 +1364,9 @@ modify_volume(struct vcplay_opts *opts)
 	}
 
 	info = info_map_common(opts, pass, restore);
-	if (info == NULL)
+	if (info == NULL) {
 		goto out;
+	}
 
 	if (change_pim && (!supports_pim(info->pbkdf_prf) ||
 	    info->hdr->min_version != VERACRYPT_MIN_VER)) {
@@ -1330,8 +1377,9 @@ modify_volume(struct vcplay_opts *opts)
 
 	/* By default stick to current PRF algo */
 	prf = *info->pbkdf_prf;
-	if (opts->new_prf_algo != NULL && !restore)
+	if (opts->new_prf_algo != NULL && !restore) {
 		prf = *opts->new_prf_algo;
+	}
 	if ((change_pim && !supports_pim(&prf)) ||
 	    apply_pim(&prf, write_pim, !restore) != 0) {
 		vc_log(1, "This PIM setting requires a VeraCrypt PRF\n");
@@ -1341,7 +1389,7 @@ modify_volume(struct vcplay_opts *opts)
 
 	if (opts->interactive && !restore) {
 		if (((pass = alloc_safe_mem(PASS_BUFSZ)) == NULL) ||
-		   ((pass_again = alloc_safe_mem(PASS_BUFSZ)) == NULL)) {
+		    ((pass_again = alloc_safe_mem(PASS_BUFSZ)) == NULL)) {
 			vc_log(1, "could not allocate safe passphrase memory\n");
 			goto out;
 		}
@@ -1369,8 +1417,9 @@ modify_volume(struct vcplay_opts *opts)
 			goto out;
 		}
 
-		if (change_pim && new_passphrase == NULL)
+		if (change_pim && new_passphrase == NULL) {
 			new_passphrase = opts->passphrase;
+		}
 		if (new_passphrase != NULL) {
 			strncpy(pass, new_passphrase, MAX_PASSSZ);
 			pass[MAX_PASSSZ] = '\0';
@@ -1446,16 +1495,21 @@ modify_volume(struct vcplay_opts *opts)
 	ret = 0;
 
 out:
-	if (pass)
+	if (pass) {
 		free_safe_mem(pass);
-	if (pass_again)
+	}
+	if (pass_again) {
 		free_safe_mem(pass_again);
-	if (ehdr)
+	}
+	if (ehdr) {
 		free_safe_mem(ehdr);
-	if (ehdr_backup)
+	}
+	if (ehdr_backup) {
 		free_safe_mem(ehdr_backup);
-	if (info)
+	}
+	if (info) {
 		free_info(info);
+	}
 
 	return ret;
 }
@@ -1467,23 +1521,28 @@ dm_get_info(const char *name, struct dm_info *dmi)
 	struct dm_task *dmt = NULL;
 	int error = -1;
 
-	if ((dmt = dm_task_create(DM_DEVICE_INFO)) == NULL)
+	if ((dmt = dm_task_create(DM_DEVICE_INFO)) == NULL) {
 		goto out;
+	}
 
-	if ((dm_task_set_name(dmt, name)) == 0)
+	if ((dm_task_set_name(dmt, name)) == 0) {
 		goto out;
+	}
 
-	if ((dm_task_run(dmt)) == 0)
+	if ((dm_task_run(dmt)) == 0) {
 		goto out;
+	}
 
-	if ((dm_task_get_info(dmt, dmi)) == 0)
+	if ((dm_task_get_info(dmt, dmi)) == 0) {
 		goto out;
+	}
 
 	error = 0;
 
 out:
-	if (dmt)
+	if (dmt) {
 		dm_task_destroy(dmt);
+	}
 
 	return error;
 }
@@ -1512,16 +1571,19 @@ xlate_maj_min(const char *start_path, int max_depth, char *buf, size_t bufsz,
 	DIR *dirp;
 	int found = 0;
 
-	if (max_depth <= 0)
+	if (max_depth <= 0) {
 		return -1;
+	}
 
-	if ((dirp = opendir(start_path)) == NULL)
+	if ((dirp = opendir(start_path)) == NULL) {
 		return -1;
+	}
 
 	while ((ent = readdir(dirp)) != NULL) {
 		/* d_name, d_type, DT_BLK, DT_CHR, DT_DIR, DT_LNK */
-		if (ent->d_name[0] == '.')
+		if (ent->d_name[0] == '.') {
 			continue;
+		}
 
 		/* Linux' /dev is littered with junk, so skip over it */
 		/*
@@ -1530,33 +1592,39 @@ xlate_maj_min(const char *start_path, int max_depth, char *buf, size_t bufsz,
 		 */
 		if (((strcmp(ent->d_name, "block")) == 0) ||
 		    ((strcmp(ent->d_name, "fd")) == 0) ||
-                    (((strncmp(ent->d_name, "dm-", 3) == 0) && strlen(ent->d_name) <= 5)))
+		    (((strncmp(ent->d_name, "dm-", 3) == 0) && strlen(ent->d_name) <= 5))) {
 			continue;
+		}
 
 		snprintf(path, PATH_MAX, "%s/%s", start_path, ent->d_name);
 
-		if ((stat(path, &sb)) < 0)
+		if ((stat(path, &sb)) < 0) {
 			continue;
+		}
 
 		if (S_ISDIR(sb.st_mode)) {
 			found = !xlate_maj_min(path, max_depth-1, buf, bufsz, maj, min);
-			if (found)
+			if (found) {
 				break;
+			}
 		}
 
-		if (!S_ISBLK(sb.st_mode))
+		if (!S_ISBLK(sb.st_mode)) {
 			continue;
+		}
 
-		if (sb.st_rdev != dev)
+		if (sb.st_rdev != dev) {
 			continue;
+		}
 
 		snprintf(buf, bufsz, "%s", path);
 		found = 1;
 		break;
 	}
 
-	if (dirp)
+	if (dirp) {
 		closedir(dirp);
+	}
 
 	return found ? 0 : -ENOENT;
 }
@@ -1581,14 +1649,17 @@ dm_get_table(const char *name)
 		return NULL;
 	}
 
-	if ((dmt = dm_task_create(DM_DEVICE_TABLE)) == NULL)
+	if ((dmt = dm_task_create(DM_DEVICE_TABLE)) == NULL) {
 		goto error;
+	}
 
-	if ((dm_task_set_name(dmt, name)) == 0)
+	if ((dm_task_set_name(dmt, name)) == 0) {
 		goto error;
+	}
 
-	if ((dm_task_run(dmt)) == 0)
+	if ((dm_task_run(dmt)) == 0) {
 		goto error;
+	}
 
 	vc_table->start = (off_t)0;
 	vc_table->size = (size_t)0;
@@ -1602,14 +1673,16 @@ dm_get_table(const char *name)
 		    sizeof(vc_table->target));
 
 		/* Skip any leading whitespace */
-		while (params && *params == ' ')
+		while (params && *params == ' ') {
 			params++;
+		}
 
 		if (strcmp(target_type, "crypt") == 0) {
 			while ((p1 = strsep(&params, " ")) != NULL) {
 				/* Skip any whitespace before the next strsep */
-				while (params && *params == ' ')
+				while (params && *params == ' ') {
 					params++;
+				}
 
 				/* Process p1 */
 				if (c == 0) {
@@ -1622,14 +1695,16 @@ dm_get_table(const char *name)
 				} else if (c == 3) {
 					/* major:minor */
 					maj = strtoul(p1, NULL, 10);
-					while (*p1 != ':' && *p1 != '\0')
+					while (*p1 != ':' && *p1 != '\0') {
 						p1++;
+					}
 					min = strtoul(++p1, NULL, 10);
 					if ((xlate_maj_min("/dev", 2, vc_table->device,
-					    sizeof(vc_table->device), maj, min)) != 0)
+					    sizeof(vc_table->device), maj, min)) != 0) {
 						snprintf(vc_table->device,
 						    sizeof(vc_table->device),
 						    "%u:%u", maj, min);
+					}
 				} else if (c == 4) {
 					/* block offset */
 					vc_table->offset = (off_t)strtoll(p1,
@@ -1646,25 +1721,28 @@ dm_get_table(const char *name)
 		}
 	} while (next != NULL);
 
-	if (dmt)
+	if (dmt) {
 		dm_task_destroy(dmt);
+	}
 
 #ifdef DEBUG
 	printf("device: %s\n", vc_table->device);
 	printf("target: %s\n", vc_table->target);
 	printf("cipher: %s\n", vc_table->cipher);
 	printf("size:   %ju\n", vc_table->size);
-	printf("offset: %"PRId64"\n", vc_table->offset);
-	printf("skip:   %"PRId64"\n", vc_table->skip);
+	printf("offset: %" PRId64 "\n", vc_table->offset);
+	printf("skip:   %" PRId64 "\n", vc_table->skip);
 #endif
 
 	return vc_table;
 
 error:
-	if (dmt)
+	if (dmt) {
 		dm_task_destroy(dmt);
-	if (vc_table)
+	}
+	if (vc_table) {
 		free_safe_mem(vc_table);
+	}
 
 	return NULL;
 }
@@ -1690,20 +1768,24 @@ dm_info_map(const char *map_name)
 
 	strncpy(map, map_name, PATH_MAX);
 	for (i = 0; i < 3; i++) {
-		if ((dm_get_info(map, &dmi[i])) != 0)
+		if ((dm_get_info(map, &dmi[i])) != 0) {
 			goto error;
+		}
 
-		if (dmi[i].exists)
+		if (dmi[i].exists) {
 			dm_table[i] = dm_get_table(map);
+		}
 
 		snprintf(map, PATH_MAX, "%s.%d", map_name, i);
 	}
 
-	if (dmt)
+	if (dmt) {
 		dm_task_destroy(dmt);
+	}
 
-	if (dm_table[0] == NULL)
+	if (dm_table[0] == NULL) {
 		goto error;
+	}
 
 	/*
 	 * Process our dmi, dm_table fun into the info structure.
@@ -1711,16 +1793,19 @@ dm_info_map(const char *map_name)
 	/* First find which cipher chain we are using */
 	ciphers[0] = '\0';
 	for (i = 0; i < 3; i++) {
-		if (dm_table[i] == NULL)
+		if (dm_table[i] == NULL) {
 			continue;
+		}
 
-		if (outermost < i)
+		if (outermost < i) {
 			outermost = i;
+		}
 
 		crypto_algo = &vc_crypto_algos[0];
 		while ((crypto_algo != NULL) &&
-		    (strcmp(dm_table[i]->cipher, crypto_algo->dm_crypt_str) != 0))
+		    (strcmp(dm_table[i]->cipher, crypto_algo->dm_crypt_str) != 0)) {
 			++crypto_algo;
+		}
 		if (crypto_algo == NULL) {
 			vc_log(1, "could not find corresponding cipher\n");
 			goto error;
@@ -1754,20 +1839,26 @@ dm_info_map(const char *map_name)
 	info->offset = dm_table[outermost]->offset;
 	info->blk_sz = 512;
 
-	for (i = 0; i < 3; i++)
-		if (dm_table[i] != NULL)
+	for (i = 0; i < 3; i++) {
+		if (dm_table[i] != NULL) {
 			free_safe_mem(dm_table[i]);
+		}
+	}
 
 	return info;
 
 error:
-	if (dmt)
+	if (dmt) {
 		dm_task_destroy(dmt);
-	if (info)
+	}
+	if (info) {
 		free_safe_mem(info);
-	for (i = 0; i < 3; i++)
-		if (dm_table[i] != NULL)
+	}
+	for (i = 0; i < 3; i++) {
+		if (dm_table[i] != NULL) {
 			free_safe_mem(dm_table[i]);
+		}
+	}
 
 	return NULL;
 }
@@ -1779,8 +1870,9 @@ dm_exists_device(const char *name)
 	struct dm_info dmi;
 	int exists = 0;
 
-	if (dm_get_info(name, &dmi) != 0)
+	if (dm_get_info(name, &dmi) != 0) {
 		goto out;
+	}
 
 	exists = dmi.exists;
 
@@ -1795,19 +1887,23 @@ dm_remove_device(const char *name)
 	struct dm_task *dmt = NULL;
 	int ret = EINVAL;
 
-	if ((dmt = dm_task_create(DM_DEVICE_REMOVE)) == NULL)
+	if ((dmt = dm_task_create(DM_DEVICE_REMOVE)) == NULL) {
 		goto out;
+	}
 
-	if ((dm_task_set_name(dmt, name)) == 0)
+	if ((dm_task_set_name(dmt, name)) == 0) {
 		goto out;
+	}
 
-	if ((dm_task_run(dmt)) == 0)
+	if ((dm_task_run(dmt)) == 0) {
 		goto out;
+	}
 
 	ret = 0;
 out:
-	if (dmt)
+	if (dmt) {
 		dm_task_destroy(dmt);
+	}
 
 	return ret;
 }
@@ -1860,20 +1956,21 @@ dm_setup(const char *mapname, struct vcplay_info *info)
 	uu_stack_idx = 0;
 
 	/*
-         * Find length of cipher chain. Could use the for below, but doesn't
-         * really matter.
-         */
+	 * Find length of cipher chain. Could use the for below, but doesn't
+	 * really matter.
+	 */
 	len = vc_cipher_chain_length(info->cipher_chain);
 
 	/* Get to the end of the chain */
 	for (cipher_chain = info->cipher_chain; cipher_chain->next != NULL;
-	    cipher_chain = cipher_chain->next)
+	    cipher_chain = cipher_chain->next) {
 		;
+	}
 
 	/*
-         * Start j at len-2, as we want to use .0, and the final one has no
-         * suffix.
-         */
+	 * Start j at len-2, as we want to use .0, and the final one has no
+	 * suffix.
+	 */
 	for (j = len-2; cipher_chain != NULL;
 	    cipher_chain = cipher_chain->prev, j--) {
 
@@ -1889,10 +1986,11 @@ dm_setup(const char *mapname, struct vcplay_info *info)
 		 * If this is the last element in the cipher chain, use the
 		 * final map name. Otherwise pick a secondary name...
 		 */
-		if (cipher_chain->prev == NULL)
+		if (cipher_chain->prev == NULL) {
 			strcpy(map, mapname);
-		else
+		} else {
 			sprintf(map, "%s.%d", mapname, j);
+		}
 
 		if ((dm_task_set_name(dmt, map)) == 0) {
 			vc_log(1, "dm_task_set_name failed\n");
@@ -1955,8 +2053,8 @@ dm_setup(const char *mapname, struct vcplay_info *info)
 			snprintf(params, 512, "%s 0", dev);
 
 			if ((dm_task_add_target(dmt, 0,
-				INFO_TO_DM_BLOCKS(info, offset),
-				"linear", params)) == 0) {
+			    INFO_TO_DM_BLOCKS(info, offset),
+			    "linear", params)) == 0) {
 				vc_log(1, "dm_task_add_target failed\n");
 				ret = -1;
 				goto out;
@@ -1967,7 +2065,7 @@ dm_setup(const char *mapname, struct vcplay_info *info)
 
 		/* aes-cbc-essiv:sha256 7997f8af... 0 /dev/ad0s0a 8 <opts> */
 		/*			   iv off---^  block off--^ <opts> */
-		snprintf(params, 512, "%s %s %"PRIu64 " %s %"PRIu64 " %s",
+		snprintf(params, 512, "%s %s %" PRIu64 " %s %" PRIu64 " %s",
 		    cipher_chain->cipher->dm_crypt_str, cipher_chain->dm_key,
 		    (uint64_t)INFO_TO_DM_BLOCKS(info, skip), dev,
 		    (uint64_t)offset,
@@ -2013,9 +2111,10 @@ dm_setup(const char *mapname, struct vcplay_info *info)
 
 		dm_udev_wait(cookie);
 
-		if ((r = asprintf(&uu_stack[uu_stack_idx++], "%s", map)) < 0)
+		if ((r = asprintf(&uu_stack[uu_stack_idx++], "%s", map)) < 0) {
 			vc_log(1, "warning, asprintf failed. won't be able to "
 			    "unroll changes\n");
+		}
 
 
 		offset = 0;
@@ -2047,8 +2146,9 @@ out:
 		}
 	}
 
-	while (uu_stack_idx > 0)
+	while (uu_stack_idx > 0) {
 		free(uu_stack[--uu_stack_idx]);
+	}
 
 	free_safe_mem(params);
 
@@ -2078,8 +2178,9 @@ dm_teardown(const char *mapname, const char *device __unused)
 	/* Try to remove other cascade devices */
 	for (i = 0; i < 2; i++) {
 		sprintf(map, "%s.%d", mapname, i);
-		if (dm_exists_device(map))
+		if (dm_exists_device(map)) {
 			dm_remove_device(map);
+		}
 	}
 
 	return 0;
@@ -2099,8 +2200,9 @@ check_cipher(const char *cipher, int quiet)
 
 	if (!found && !quiet) {
 		fprintf(stderr, "Valid ciphers are: ");
-		for (i = 0; vc_crypto_algos[i].name != NULL; i++)
+		for (i = 0; vc_crypto_algos[i].name != NULL; i++) {
 			fprintf(stderr, "%s ", vc_crypto_algos[i].name);
+		}
 		fprintf(stderr, "\n");
 		return NULL;
 	}
@@ -2124,8 +2226,9 @@ check_cipher_chain(const char *cipher_chain, int quiet)
 
 	tmp_chain_free = tmp_chain;
 
-	while ((token = strsep(&tmp_chain, ",")) != NULL)
+	while ((token = strsep(&tmp_chain, ",")) != NULL) {
 		ciphers[nciphers++] = token;
+	}
 
 	cipher = NULL;
 
@@ -2142,8 +2245,9 @@ check_cipher_chain(const char *cipher_chain, int quiet)
 				break;
 			}
 
-			if (strcmp(ciphers[k], valid_cipher_chains[i][k]) != 0)
+			if (strcmp(ciphers[k], valid_cipher_chains[i][k]) != 0) {
 				mismatch = 1;
+			}
 		}
 
 		/*
@@ -2183,18 +2287,21 @@ check_prf_algo(const char *algo, int sys, int quiet)
 	int i;
 
 	for (i = 0; pbkdf_prf_algos[i].name != NULL; i++) {
-		if (sys != pbkdf_prf_algos[i].sys)
+		if (sys != pbkdf_prf_algos[i].sys) {
 			continue;
+		}
 
-		if (strcmp(algo, pbkdf_prf_algos[i].name) == 0)
+		if (strcmp(algo, pbkdf_prf_algos[i].name) == 0) {
 			return &pbkdf_prf_algos[i];
+		}
 	}
 
 	if (!quiet) {
 		fprintf(stderr, "Valid PBKDF PRF algorithms are: ");
 		for (i = 0; pbkdf_prf_algos[i].name != NULL; i++) {
-			if (sys != pbkdf_prf_algos[i].sys)
+			if (sys != pbkdf_prf_algos[i].sys) {
 				continue;
+			}
 			fprintf(stderr, "%s ", pbkdf_prf_algos[i].name);
 		}
 		fprintf(stderr, "\n");
@@ -2208,11 +2315,13 @@ vc_play_init(void)
 {
 	int error;
 
-	if ((error = vc_build_cipher_chains()) != 0)
+	if ((error = vc_build_cipher_chains()) != 0) {
 		return error;
+	}
 
-	if ((error = vc_crypto_init()) != 0)
+	if ((error = vc_crypto_init()) != 0) {
 		return error;
+	}
 
 	return 0;
 }
@@ -2241,8 +2350,9 @@ opts_add_keyfile(struct vcplay_opts *opts, const char *keyfile)
 {
 	const char *keyf;
 
-	if (opts->nkeyfiles == MAX_KEYFILES)
+	if (opts->nkeyfiles == MAX_KEYFILES) {
 		return -1;
+	}
 
 	if ((keyf = strdup_safe_mem(keyfile)) == NULL) {
 		return -1;
@@ -2258,8 +2368,9 @@ opts_add_keyfile_hidden(struct vcplay_opts *opts, const char *keyfile)
 {
 	const char *keyf;
 
-	if (opts->n_hkeyfiles == MAX_KEYFILES)
+	if (opts->n_hkeyfiles == MAX_KEYFILES) {
 		return -1;
+	}
 
 	if ((keyf = strdup_safe_mem(keyfile)) == NULL) {
 		return -1;
@@ -2275,8 +2386,9 @@ opts_add_keyfile_new(struct vcplay_opts *opts, const char *keyfile)
 {
 	const char *keyf;
 
-	if (opts->n_newkeyfiles == MAX_KEYFILES)
+	if (opts->n_newkeyfiles == MAX_KEYFILES) {
 		return -1;
+	}
 
 	if ((keyf = strdup_safe_mem(keyfile)) == NULL) {
 		return -1;
@@ -2342,24 +2454,33 @@ opts_free(struct vcplay_opts *opts)
 		free_safe_mem(opts->new_keyfiles[i]);
 	}
 
-	if (opts->dev)
+	if (opts->dev) {
 		free_safe_mem(opts->dev);
-	if (opts->passphrase)
+	}
+	if (opts->passphrase) {
 		free_safe_mem(opts->passphrase);
-	if (opts->h_passphrase)
+	}
+	if (opts->h_passphrase) {
 		free_safe_mem(opts->h_passphrase);
-	if (opts->new_passphrase)
+	}
+	if (opts->new_passphrase) {
 		free_safe_mem(opts->new_passphrase);
-	if (opts->map_name)
+	}
+	if (opts->map_name) {
 		free_safe_mem(opts->map_name);
-	if (opts->sys_dev)
+	}
+	if (opts->sys_dev) {
 		free_safe_mem(opts->sys_dev);
-	if (opts->hdr_file_in)
+	}
+	if (opts->hdr_file_in) {
 		free_safe_mem(opts->hdr_file_in);
-	if (opts->h_hdr_file_in)
+	}
+	if (opts->h_hdr_file_in) {
 		free_safe_mem(opts->h_hdr_file_in);
-	if (opts->hdr_file_out)
+	}
+	if (opts->hdr_file_out) {
 		free_safe_mem(opts->hdr_file_out);
+	}
 
 	free_safe_mem(opts);
 }
