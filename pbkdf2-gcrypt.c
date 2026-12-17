@@ -68,7 +68,7 @@ pbkdf2(struct pbkdf_prf_algo *hash, const char *pass, int passlen,
             salt, saltlen, hash->iteration_count, keylen, out);
 
 	if (err) {
-		tc_log(1, "Error in PBKDF2\n");
+		vc_log(1, "Error in PBKDF2\n");
 		return EINVAL;
 	}
 

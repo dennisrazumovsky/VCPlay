@@ -36,9 +36,9 @@
 #define MAX_KEYSZ		192
 #define HDRSZ			512
 #define HDR_OFFSET_SYS		31744	/* 512 * (63 -1) */
-#define TC_SIG			"TRUE"
-#define VC_SIG			"VERA"
-#define VC_MIN_VER		0x0b01	/* 01 0b on disk, read as little-endian */
+#define TRUECRYPT_SIG		"TRUE"
+#define VERACRYPT_SIG		"VERA"
+#define VERACRYPT_MIN_VER	0x0b01	/* 01 0b on disk, read as little-endian */
 #define MAX_PASSSZ		64
 #define DEFAULT_PIM_VALUE	485	/* Equivalent to 500,000 PBKDF2 iterations. */
 #define PIM_ITERATIONS(pim)	(15000 + (pim) * 1000)
@@ -60,26 +60,26 @@
 #define ERASE_BUFFER_SIZE	4*1024*1024 /* 4 MB */
 
 /* TrueCrypt Volume flags */
-#define TC_VOLFLAG_SYSTEM	0x01	/* system encryption */
-#define TC_VOLFLAG_INPLACE	0x02	/* non-system in-place-encrypted volume */
+#define VC_VOLFLAG_SYSTEM	0x01	/* system encryption */
+#define VC_VOLFLAG_INPLACE	0x02	/* non-system in-place-encrypted volume */
 
-#define TC_VOLFLAG_SET(f, x)	((f & TC_VOLFLAG_##x) == TC_VOLFLAG_##x)
+#define VC_VOLFLAG_SET(f, x)	((f & VC_VOLFLAG_##x) == VC_VOLFLAG_##x)
 
 #define LOG_BUFFER_SZ		1024
 #if 0
 #define DEBUG 1
 #endif
 
-#define TC_FLAG_SYS		0x0001
-#define TC_FLAG_FDE		0x0002
-#define TC_FLAG_BACKUP		0x0004
-#define TC_FLAG_ONLY_RESTORE	0x0008
-#define TC_FLAG_ALLOW_TRIM	0x0010
-#define TC_FLAG_SAVE_TO_FILE	0x0020
-#define TC_FLAG_HDR_FROM_FILE	0x0040
-#define TC_FLAG_H_HDR_FROM_FILE	0x0080
+#define VC_FLAG_SYS		0x0001
+#define VC_FLAG_FDE		0x0002
+#define VC_FLAG_BACKUP		0x0004
+#define VC_FLAG_ONLY_RESTORE	0x0008
+#define VC_FLAG_ALLOW_TRIM	0x0010
+#define VC_FLAG_SAVE_TO_FILE	0x0020
+#define VC_FLAG_HDR_FROM_FILE	0x0040
+#define VC_FLAG_H_HDR_FROM_FILE	0x0080
 
-#define TC_FLAG_SET(f, x)	((f & TC_FLAG_##x) == TC_FLAG_##x)
+#define VC_FLAG_SET(f, x)	((f & VC_FLAG_##x) == VC_FLAG_##x)
 
 #include <limits.h>
 #include <inttypes.h>
@@ -105,7 +105,7 @@ struct pbkdf_prf_algo {
 
 #define DEFAULT_PRF_ALGO_IDX	6
 
-struct tc_crypto_algo {
+struct vc_crypto_algo {
 	const char *name;
 	const char *dm_crypt_str;
 	int klen;
@@ -114,24 +114,24 @@ struct tc_crypto_algo {
 	const char *kernel_config;
 };
 
-struct tc_cipher_chain {
-	struct tc_crypto_algo *cipher;
+struct vc_cipher_chain {
+	struct vc_crypto_algo *cipher;
 	unsigned char *key;
 	char dm_key[MAX_KEYSZ*2 + 1];
 
-	struct tc_cipher_chain *prev;
-	struct tc_cipher_chain *next;
+	struct vc_cipher_chain *prev;
+	struct vc_cipher_chain *next;
 };
 
-struct tchdr_enc {
+struct vc_hdr_enc {
 	unsigned char salt[SALT_LEN];	/* Salt for PBKDF */
 	unsigned char enc[448];		/* Encrypted part of the header */
 } __attribute__((__packed__));
 
-struct tchdr_dec {
-	char		tc_str[4];	/* ASCII string "TRUE" */
-	uint16_t	tc_ver;		/* Volume header format version */
-	uint16_t	tc_min_ver;
+struct vc_hdr_dec {
+	char		signature[4];	/* ASCII signature "TRUE" or "VERA" */
+	uint16_t	version;		/* Volume header format version */
+	uint16_t	min_version;
 	uint32_t	crc_keys;	/* CRC32 of the key section */
 	uint64_t	vol_ctime;	/* Volume creation time */
 	uint64_t	hdr_ctime;	/* Header creation time */
@@ -154,8 +154,8 @@ struct tchdr_dec {
 
 struct vcplay_info {
 	char dev[PATH_MAX];
-	struct tchdr_dec *hdr;
-	struct tc_cipher_chain *cipher_chain;
+	struct vc_hdr_dec *hdr;
+	struct vc_cipher_chain *cipher_chain;
 	struct pbkdf_prf_algo *pbkdf_prf;
 	int iteration_count;
 	char key[MAX_KEYSZ*2 + 1];
@@ -192,7 +192,7 @@ struct vcplay_dm_table {
 };
 
 
-typedef int (*tc_state_change_fn)(void *, const char *, int);
+typedef int (*vc_state_change_fn)(void *, const char *, int);
 
 struct vcplay_opts {
 	/* (Mostly) common options */
@@ -202,9 +202,9 @@ struct vcplay_opts {
 	const char	*h_keyfiles[MAX_KEYFILES];
 	int		n_hkeyfiles;
 	struct pbkdf_prf_algo	*prf_algo;
-	struct tc_cipher_chain	*cipher_chain;
+	struct vc_cipher_chain	*cipher_chain;
 	struct pbkdf_prf_algo	*h_prf_algo;
-	struct tc_cipher_chain	*h_cipher_chain;
+	struct vc_cipher_chain	*h_cipher_chain;
 	const char	*passphrase;
 	const char	*h_passphrase;
 	int		pim;
@@ -240,7 +240,7 @@ struct vcplay_opts {
 	int		n_newkeyfiles;
 
 	void		*api_ctx;
-	tc_state_change_fn	state_change_fn;
+	vc_state_change_fn	state_change_fn;
 };
 
 
@@ -267,19 +267,19 @@ float get_random_read_progress(void);
 float get_secure_erase_progress(void);
 
 
-int tc_crypto_init(void);
-int tc_cipher_chain_populate_keys(struct tc_cipher_chain *cipher_chain,
+int vc_crypto_init(void);
+int vc_cipher_chain_populate_keys(struct vc_cipher_chain *cipher_chain,
     unsigned char *key);
-int tc_cipher_chain_free_keys(struct tc_cipher_chain *cipher_chain);
-int tc_encrypt(struct tc_cipher_chain *cipher_chain, unsigned char *key,
+int vc_cipher_chain_free_keys(struct vc_cipher_chain *cipher_chain);
+int vc_encrypt(struct vc_cipher_chain *cipher_chain, unsigned char *key,
     unsigned char *iv,
     unsigned char *in, int in_len, unsigned char *out);
-int tc_decrypt(struct tc_cipher_chain *cipher_chain, unsigned char *key,
+int vc_decrypt(struct vc_cipher_chain *cipher_chain, unsigned char *key,
     unsigned char *iv,
     unsigned char *in, int in_len, unsigned char *out);
 
 /* The following two are platform dependent */
-int syscrypt(struct tc_crypto_algo *cipher, unsigned char *key, size_t klen,
+int syscrypt(struct vc_crypto_algo *cipher, unsigned char *key, size_t klen,
     unsigned char *iv, unsigned char *in, unsigned char *out, size_t len,
     int do_encrypt);
 int pbkdf2(struct pbkdf_prf_algo *hash, const char *pass, int passlen,
@@ -289,33 +289,33 @@ int pbkdf2(struct pbkdf_prf_algo *hash, const char *pass, int passlen,
 int apply_keyfiles(unsigned char *pass, size_t pass_memsz, const char *keyfiles[],
     int nkeyfiles);
 
-struct tchdr_enc *create_hdr(unsigned char *pass, int passlen,
-    struct pbkdf_prf_algo *prf_algo, struct tc_cipher_chain *cipher_chain,
+struct vc_hdr_enc *create_hdr(unsigned char *pass, int passlen,
+    struct pbkdf_prf_algo *prf_algo, struct vc_cipher_chain *cipher_chain,
     size_t sec_sz, disksz_t total_blocks,
     off_t offset, disksz_t blocks, int hidden, int weak,
-    struct tchdr_enc **backup_hdr);
-struct tchdr_dec *decrypt_hdr(struct tchdr_enc *ehdr,
-    struct tc_cipher_chain *cipher_chain, unsigned char *key);
-int verify_hdr(struct tchdr_dec *hdr, struct pbkdf_prf_algo *prf_algo);
-struct tchdr_enc *copy_reencrypt_hdr(unsigned char *pass, int passlen,
+    struct vc_hdr_enc **backup_hdr);
+struct vc_hdr_dec *decrypt_hdr(struct vc_hdr_enc *ehdr,
+    struct vc_cipher_chain *cipher_chain, unsigned char *key);
+int verify_hdr(struct vc_hdr_dec *hdr, struct pbkdf_prf_algo *prf_algo);
+struct vc_hdr_enc *copy_reencrypt_hdr(unsigned char *pass, int passlen,
     struct pbkdf_prf_algo *prf_algo, int weak, struct vcplay_info *info,
-    struct tchdr_enc **backup_hdr);
+    struct vc_hdr_enc **backup_hdr);
 
 void *_alloc_safe_mem(size_t req_sz, const char *file, int line);
 void *_strdup_safe_mem(const char *in, const char *file, int line);
 void _free_safe_mem(void *mem, const char *file, int line);
 void check_and_purge_safe_mem(void);
 
-struct tc_crypto_algo *check_cipher(const char *cipher, int quiet);
-struct tc_cipher_chain *check_cipher_chain(const char *cipher_chain, int quiet);
+struct vc_crypto_algo *check_cipher(const char *cipher, int quiet);
+struct vc_cipher_chain *check_cipher_chain(const char *cipher_chain, int quiet);
 struct pbkdf_prf_algo *check_prf_algo(const char *algo, int sys, int quiet);
 
 int vc_play_init(void);
-void tc_log(int err, const char *fmt, ...);
-int tc_cipher_chain_klen(struct tc_cipher_chain *chain);
-int tc_cipher_chain_length(struct tc_cipher_chain *chain);
-char *tc_cipher_chain_sprint(char *buf, size_t bufsz,
-    struct tc_cipher_chain *chain);
+void vc_log(int err, const char *fmt, ...);
+int vc_cipher_chain_klen(struct vc_cipher_chain *chain);
+int vc_cipher_chain_length(struct vc_cipher_chain *chain);
+char *vc_cipher_chain_sprint(char *buf, size_t bufsz,
+    struct vc_cipher_chain *chain);
 int free_info(struct vcplay_info *info);
 void print_info(struct vcplay_info *info);
 int adjust_info(struct vcplay_info *info, struct vcplay_info *hinfo);
@@ -332,17 +332,17 @@ struct vcplay_info *dm_info_map(const char *map_name);
 
 typedef void(*summary_fn_t)(void);
 
-extern int tc_internal_verbose;
-extern char tc_internal_log_buffer[];
+extern int vc_internal_verbose;
+extern char vc_internal_log_buffer[];
 extern summary_fn_t summary_fn;
 extern struct pbkdf_prf_algo pbkdf_prf_algos[];
-extern struct tc_cipher_chain *tc_cipher_chains[MAX_CIPHER_CHAINS];
+extern struct vc_cipher_chain *vc_cipher_chains[MAX_CIPHER_CHAINS];
 
 #define STATE_UNKNOWN		0
 #define STATE_GET_RANDOM	1
 #define STATE_ERASE		2
 
-extern int tc_internal_state;
+extern int vc_internal_state;
 #ifndef	__DECONST
 #define	__DECONST(type, var)	((type)(uintptr_t)(const void *)(var))
 #endif

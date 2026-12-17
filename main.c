@@ -366,11 +366,11 @@ main(int argc, char *argv[])
 			opts->prompt_passphrase = 1;
 			break;
 		case 's':
-			opts->flags |= TC_FLAG_SYS;
+			opts->flags |= VC_FLAG_SYS;
 			_set_str_opt(sys_dev);
 			break;
 		case 't':
-			opts->flags |= TC_FLAG_ALLOW_TRIM;
+			opts->flags |= VC_FLAG_ALLOW_TRIM;
 			break;
 		case 'u':
 			unmap_vol = 1;
@@ -411,7 +411,7 @@ main(int argc, char *argv[])
 			opts->secure_erase = 0;
 			break;
 		case FLAG_LONG_FDE:
-			opts->flags |= TC_FLAG_FDE;
+			opts->flags |= VC_FLAG_FDE;
 			break;
 		case 'P':
 		case FLAG_LONG_PIM_HIDDEN:
@@ -452,14 +452,14 @@ main(int argc, char *argv[])
 			break;
 		}
 		case FLAG_LONG_USE_BACKUP:
-			opts->flags |= TC_FLAG_BACKUP;
+			opts->flags |= VC_FLAG_BACKUP;
 			break;
 		case FLAG_LONG_USE_HDR_FILE:
-			opts->flags |= TC_FLAG_HDR_FROM_FILE;
+			opts->flags |= VC_FLAG_HDR_FROM_FILE;
 			_set_str_opt(hdr_file_in);
 			break;
 		case FLAG_LONG_USE_HHDR_FILE:
-			opts->flags |= TC_FLAG_H_HDR_FROM_FILE;
+			opts->flags |= VC_FLAG_H_HDR_FROM_FILE;
 			_set_str_opt(h_hdr_file_in);
 			break;
 		case FLAG_LONG_MOD:
@@ -484,11 +484,11 @@ main(int argc, char *argv[])
 			break;
 		case FLAG_LONG_MOD_NONE:
 			opts->new_prf_algo = NULL;
-			opts->flags |= TC_FLAG_ONLY_RESTORE;
-			opts->flags |= TC_FLAG_BACKUP;
+			opts->flags |= VC_FLAG_ONLY_RESTORE;
+			opts->flags |= VC_FLAG_BACKUP;
 			break;
 		case FLAG_LONG_MOD_TO_FILE:
-			opts->flags |= TC_FLAG_SAVE_TO_FILE;
+			opts->flags |= VC_FLAG_SAVE_TO_FILE;
 			_set_str_opt(hdr_file_out);
 			break;
 		case FLAG_LONG_NO_RETRIES:
@@ -508,22 +508,22 @@ main(int argc, char *argv[])
 	/* Check arguments */
 	if (!(((map_vol || info_vol || create_vol || modify_vol) && opts->dev != NULL) ||
 	    ((unmap_vol || info_map) && opts->map_name != NULL)) ||
-	    (TC_FLAG_SET(opts->flags, SYS) && TC_FLAG_SET(opts->flags, FDE)) ||
+	    (VC_FLAG_SET(opts->flags, SYS) && VC_FLAG_SET(opts->flags, FDE)) ||
 	    (has_pim_option && !map_vol && !info_vol && !modify_vol &&
-	    (!create_vol || TC_FLAG_SET(opts->flags, SYS) || TC_FLAG_SET(opts->flags, FDE))) ||
+	    (!create_vol || VC_FLAG_SET(opts->flags, SYS) || VC_FLAG_SET(opts->flags, FDE))) ||
 	    (modify_vol && opts->h_pim >= 0) ||
 	    (!modify_vol && opts->new_pim >= 0) ||
 	    (map_vol + info_vol + create_vol + unmap_vol + info_map + modify_vol > 1) ||
 	    (opts->hidden && !create_vol) ||
-	    (TC_FLAG_SET(opts->flags, SYS) && (opts->sys_dev == NULL)) ||
-	    (TC_FLAG_SET(opts->flags, ONLY_RESTORE) && (opts->n_newkeyfiles > 0 || opts->new_prf_algo != NULL)) ||
-	    (TC_FLAG_SET(opts->flags, BACKUP) && (opts->sys_dev != NULL || TC_FLAG_SET(opts->flags, FDE))) ||
+	    (VC_FLAG_SET(opts->flags, SYS) && (opts->sys_dev == NULL)) ||
+	    (VC_FLAG_SET(opts->flags, ONLY_RESTORE) && (opts->n_newkeyfiles > 0 || opts->new_prf_algo != NULL)) ||
+	    (VC_FLAG_SET(opts->flags, BACKUP) && (opts->sys_dev != NULL || VC_FLAG_SET(opts->flags, FDE))) ||
 	    (map_vol && (opts->map_name == NULL)) ||
 	    (unmap_vol && (opts->map_name == NULL)) ||
 	    (!modify_vol && opts->n_newkeyfiles > 0) ||
 	    (!modify_vol && opts->new_prf_algo != NULL) ||
-	    (!modify_vol && TC_FLAG_SET(opts->flags, ONLY_RESTORE)) ||
-	    (!modify_vol && TC_FLAG_SET(opts->flags, SAVE_TO_FILE)) ||
+	    (!modify_vol && VC_FLAG_SET(opts->flags, ONLY_RESTORE)) ||
+	    (!modify_vol && VC_FLAG_SET(opts->flags, SAVE_TO_FILE)) ||
 	    (!(opts->protect_hidden || create_vol) && opts->n_hkeyfiles > 0)) {
 		usage();
 		/* NOT REACHED */
@@ -552,7 +552,7 @@ main(int argc, char *argv[])
 	if (create_vol) {
 		error = create_volume(opts);
 		if (error) {
-			tc_log(1, "could not create new volume on %s\n", opts->dev);
+			vc_log(1, "could not create new volume on %s\n", opts->dev);
 		}
 	} else if (info_map) {
 		error = info_mapped_volume(opts);

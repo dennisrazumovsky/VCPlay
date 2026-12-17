@@ -72,7 +72,7 @@ setallowsoft(int new)
 
 static
 int
-get_cryptodev_cipher_id(struct tc_crypto_algo *cipher)
+get_cryptodev_cipher_id(struct vc_crypto_algo *cipher)
 {
 	if	(strcmp(cipher->name, "AES-128-XTS") == 0)
 		return CRYPTO_AES_XTS;
@@ -91,7 +91,7 @@ get_cryptodev_cipher_id(struct tc_crypto_algo *cipher)
 }
 
 int
-syscrypt(struct tc_crypto_algo *cipher, unsigned char *key, size_t klen, unsigned char *iv,
+syscrypt(struct vc_crypto_algo *cipher, unsigned char *key, size_t klen, unsigned char *iv,
     unsigned char *in, unsigned char *out, size_t len, int do_encrypt)
 {
 	struct session_op session;
@@ -101,7 +101,7 @@ syscrypt(struct tc_crypto_algo *cipher, unsigned char *key, size_t klen, unsigne
 
 	cipher_id = get_cryptodev_cipher_id(cipher);
 	if (cipher_id < 0) {
-		tc_log(1, "Cipher %s not found\n",
+		vc_log(1, "Cipher %s not found\n",
 		    cipher->name);
 		return ENOENT;
 	}
@@ -152,7 +152,7 @@ err:
 }
 
 int
-tc_crypto_init(void)
+vc_crypto_init(void)
 {
 	int allowed;
 

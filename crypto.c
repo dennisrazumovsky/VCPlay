@@ -40,17 +40,17 @@
 #include "vcplay.h"
 
 int
-tc_cipher_chain_populate_keys(struct tc_cipher_chain *cipher_chain,
+vc_cipher_chain_populate_keys(struct vc_cipher_chain *cipher_chain,
     unsigned char *key)
 {
 	int total_key_bytes, used_key_bytes;
-	struct tc_cipher_chain *dummy_chain;
+	struct vc_cipher_chain *dummy_chain;
 
 	/*
 	 * We need to determine the total key bytes as the key locations
 	 * depend on it.
 	 */
-	total_key_bytes = tc_cipher_chain_klen(cipher_chain);
+	total_key_bytes = vc_cipher_chain_klen(cipher_chain);
 
 	/*
 	 * Now we need to get prepare the keys, as the keys are in
@@ -63,7 +63,7 @@ tc_cipher_chain_populate_keys(struct tc_cipher_chain *cipher_chain,
 	    dummy_chain = dummy_chain->next) {
 		dummy_chain->key = alloc_safe_mem(dummy_chain->cipher->klen);
 		if (dummy_chain->key == NULL) {
-			tc_log(1, "tc_decrypt: Could not allocate key "
+			vc_log(1, "vc_decrypt: Could not allocate key "
 			    "memory\n");
 			return ENOMEM;
 		}
@@ -84,7 +84,7 @@ tc_cipher_chain_populate_keys(struct tc_cipher_chain *cipher_chain,
 }
 
 int
-tc_cipher_chain_free_keys(struct tc_cipher_chain *cipher_chain)
+vc_cipher_chain_free_keys(struct vc_cipher_chain *cipher_chain)
 {
 	for (; cipher_chain != NULL; cipher_chain = cipher_chain->next) {
 		if (cipher_chain->key != NULL) {
@@ -97,20 +97,20 @@ tc_cipher_chain_free_keys(struct tc_cipher_chain *cipher_chain)
 }
 
 int
-tc_encrypt(struct tc_cipher_chain *cipher_chain, unsigned char *key,
+vc_encrypt(struct vc_cipher_chain *cipher_chain, unsigned char *key,
     unsigned char *iv,
     unsigned char *in, int in_len, unsigned char *out)
 {
-	struct tc_cipher_chain *chain_start;
+	struct vc_cipher_chain *chain_start;
 	int err;
 
 	chain_start = cipher_chain;
 
-	if ((err = tc_cipher_chain_populate_keys(cipher_chain, key)))
+	if ((err = vc_cipher_chain_populate_keys(cipher_chain, key)))
 		return err;
 
 #ifdef DEBUG
-	printf("tc_encrypt: starting chain\n");
+	printf("vc_encrypt: starting chain\n");
 #endif
 
 	/*
@@ -120,7 +120,7 @@ tc_encrypt(struct tc_cipher_chain *cipher_chain, unsigned char *key,
 	    cipher_chain != NULL;
 	    cipher_chain = cipher_chain->next) {
 #ifdef DEBUG
-		printf("tc_encrypt: Currently using cipher %s\n",
+		printf("vc_encrypt: Currently using cipher %s\n",
 		    cipher_chain->cipher->name);
 #endif
 
@@ -132,7 +132,7 @@ tc_encrypt(struct tc_cipher_chain *cipher_chain, unsigned char *key,
 		cipher_chain->key = NULL;
 
 		if (err != 0) {
-			tc_cipher_chain_free_keys(chain_start);
+			vc_cipher_chain_free_keys(chain_start);
 			return err;
 		}
 
@@ -140,26 +140,26 @@ tc_encrypt(struct tc_cipher_chain *cipher_chain, unsigned char *key,
 		in = out;
 	}
 
-	tc_cipher_chain_free_keys(chain_start);
+	vc_cipher_chain_free_keys(chain_start);
 
 	return 0;
 }
 
 int
-tc_decrypt(struct tc_cipher_chain *cipher_chain, unsigned char *key,
+vc_decrypt(struct vc_cipher_chain *cipher_chain, unsigned char *key,
     unsigned char *iv,
     unsigned char *in, int in_len, unsigned char *out)
 {
-	struct tc_cipher_chain *chain_start;
+	struct vc_cipher_chain *chain_start;
 	int err;
 
 	chain_start = cipher_chain;
 
-	if ((err = tc_cipher_chain_populate_keys(cipher_chain, key)))
+	if ((err = vc_cipher_chain_populate_keys(cipher_chain, key)))
 		return err;
 
 #ifdef DEBUG
-	printf("tc_decrypt: starting chain!\n");
+	printf("vc_decrypt: starting chain!\n");
 #endif
 
 	/*
@@ -172,7 +172,7 @@ tc_decrypt(struct tc_cipher_chain *cipher_chain, unsigned char *key,
 	    cipher_chain != NULL;
 	    cipher_chain = cipher_chain->prev) {
 #ifdef DEBUG
-		printf("tc_decrypt: Currently using cipher %s\n",
+		printf("vc_decrypt: Currently using cipher %s\n",
 		    cipher_chain->cipher->name);
 #endif
 
@@ -184,7 +184,7 @@ tc_decrypt(struct tc_cipher_chain *cipher_chain, unsigned char *key,
 		cipher_chain->key = NULL;
 
 		if (err != 0) {
-			tc_cipher_chain_free_keys(chain_start);
+			vc_cipher_chain_free_keys(chain_start);
 			return err;
 		}
 
@@ -192,7 +192,7 @@ tc_decrypt(struct tc_cipher_chain *cipher_chain, unsigned char *key,
 		in = out;
 	}
 
-	tc_cipher_chain_free_keys(chain_start);
+	vc_cipher_chain_free_keys(chain_start);
 
 	return 0;
 }
@@ -209,7 +209,7 @@ apply_keyfiles(unsigned char *pass, size_t pass_memsz, const char *keyfiles[],
 	uint32_t crc;
 
 	if (pass_memsz < MAX_PASSSZ) {
-		tc_log(1, "Not enough memory for password manipulation\n");
+		vc_log(1, "Not enough memory for password manipulation\n");
 		return ENOMEM;
 	}
 
@@ -217,7 +217,7 @@ apply_keyfiles(unsigned char *pass, size_t pass_memsz, const char *keyfiles[],
 	memset(pass+pl, 0, MAX_PASSSZ-pl);
 
 	if ((kpool = alloc_safe_mem(KPOOL_SZ)) == NULL) {
-		tc_log(1, "Error allocating memory for keyfile pool\n");
+		vc_log(1, "Error allocating memory for keyfile pool\n");
 		return ENOMEM;
 	}
 
@@ -232,7 +232,7 @@ apply_keyfiles(unsigned char *pass, size_t pass_memsz, const char *keyfiles[],
 		kdata_sz = MAX_KFILE_SZ;
 
 		if ((kdata = read_to_safe_mem(keyfiles[k], 0, &kdata_sz)) == NULL) {
-			tc_log(1, "Error reading keyfile %s content\n",
+			vc_log(1, "Error reading keyfile %s content\n",
 			    keyfiles[k]);
 			free_safe_mem(kpool);
 			return EIO;

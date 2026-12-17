@@ -123,7 +123,7 @@ gcrypt_zero_key(void **ctx)
 
 static
 int
-get_gcrypt_cipher_id(struct tc_crypto_algo *cipher)
+get_gcrypt_cipher_id(struct vc_crypto_algo *cipher)
 {
 	if	(strcmp(cipher->name, "AES-128-XTS") == 0)
 		return GCRY_CIPHER_AES128;
@@ -142,7 +142,7 @@ get_gcrypt_cipher_id(struct tc_crypto_algo *cipher)
 }
 
 int
-syscrypt(struct tc_crypto_algo *cipher, unsigned char *key, size_t klen, unsigned char *iv,
+syscrypt(struct vc_crypto_algo *cipher, unsigned char *key, size_t klen, unsigned char *iv,
     unsigned char *in, unsigned char *out, size_t len, int do_encrypt)
 {
 	struct xts_ctx *ctx;
@@ -151,14 +151,14 @@ syscrypt(struct tc_crypto_algo *cipher, unsigned char *key, size_t klen, unsigne
 
 	cipher_id = get_gcrypt_cipher_id(cipher);
 	if (cipher_id < 0) {
-		tc_log(1, "Cipher %s not found\n",
+		vc_log(1, "Cipher %s not found\n",
 		    cipher->name);
 		return ENOENT;
 	}
 
 	if ((ctx = (struct xts_ctx *)alloc_safe_mem(sizeof(struct xts_ctx))) ==
 	    NULL) {
-		tc_log(1, "Could not allocate safe xts_xts memory\n");
+		vc_log(1, "Could not allocate safe xts_xts memory\n");
 		return ENOMEM;
 	}
 
@@ -167,7 +167,7 @@ syscrypt(struct tc_crypto_algo *cipher, unsigned char *key, size_t klen, unsigne
 	    gcry_cipher_get_algo_blklen(cipher_id),
 	    key, klen);
 	if (err) {
-		tc_log(1, "Error initializing generic XTS\n");
+		vc_log(1, "Error initializing generic XTS\n");
 		return EINVAL;
 	}
 
@@ -181,7 +181,7 @@ syscrypt(struct tc_crypto_algo *cipher, unsigned char *key, size_t klen, unsigne
 		err = xts_decrypt(ctx, out, len, iv);
 
 	if (err) {
-		tc_log(1, "Error encrypting/decrypting\n");
+		vc_log(1, "Error encrypting/decrypting\n");
 		xts_uninit(ctx);
 		return EINVAL;
 	}
@@ -193,10 +193,10 @@ syscrypt(struct tc_crypto_algo *cipher, unsigned char *key, size_t klen, unsigne
 }
 
 int
-tc_crypto_init(void)
+vc_crypto_init(void)
 {
 	if (!gcry_check_version(GCRYPT_VERSION)) {
-		tc_log(1, "libgcrypt version mismatch\n");
+		vc_log(1, "libgcrypt version mismatch\n");
 		return EINVAL;
 	}
 
