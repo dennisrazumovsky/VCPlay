@@ -109,6 +109,53 @@ Feature: Command line info/map using VeraCrypt volumes
       | IV offset          | 256 sectors                                 |
       | Block offset       | 256 sectors                                 |
 
+  Scenario: Map a VeraCrypt Camellia volume
+    Given I map volume test_camellia.vc as vcplay_test using the following settings:
+      | passphrase | test |
+    Then I expect vcplay to succeed
+    And I expect dmsetup to have the following tables:
+      | name        | begin | end | algo                 | offset | iv_offset |
+      | vcplay_test | 0     | 512 | camellia-xts-plain64 | 256    | 256       |
+    When I request information about mapped volume vcplay_test
+    Then I expect vcplay to report the following:
+      | Cipher      | CAMELLIA-256-XTS |
+      | Key Length  | 512 bits         |
+      | Volume size | 512 sectors      |
+
+  Scenario: Map a VeraCrypt Camellia-Serpent volume
+    Given I map volume test_camellia_serpent.vc as vcplay_test using the following settings:
+      | passphrase | test |
+    Then I expect vcplay to succeed
+    And I expect dmsetup to have the following tables:
+      | name          | begin | end | algo                 | offset | iv_offset |
+      | vcplay_test.0 | 0     | 512 | camellia-xts-plain64 | 256    | 256       |
+      | vcplay_test   | 0     | 512 | serpent-xts-plain64  | 256    | 0         |
+    When I request information about mapped volume vcplay_test
+    Then I expect vcplay to report the following:
+      | Cipher      | SERPENT-256-XTS,CAMELLIA-256-XTS |
+      | Key Length  | 1024 bits                       |
+      | Volume size | 512 sectors                     |
+
+  Scenario: Map a hidden VeraCrypt Camellia-Serpent volume
+    Given I map volume test_camellia_serpent_hidden.vc as vcplay_test using the following settings:
+      | passphrase | test1 |
+    Then I expect vcplay to succeed
+    And I expect dmsetup to have the following tables:
+      | name          | begin | end | algo                 | offset | iv_offset |
+      | vcplay_test.0 | 0     | 462 | camellia-xts-plain64 | 298    | 298       |
+      | vcplay_test   | 0     | 462 | serpent-xts-plain64  | 298    | 0         |
+
+  Scenario: Protect a hidden VeraCrypt Camellia-Serpent volume
+    Given I map volume test_camellia_serpent_hidden.vc as vcplay_test using the following settings:
+      | passphrase        | test  |
+      | passphrase_hidden | test1 |
+      | protect_hidden    | yes   |
+    Then I expect vcplay to succeed
+    And I expect dmsetup to have the following tables:
+      | name          | begin | end | algo                 | offset | iv_offset |
+      | vcplay_test.0 | 0     | 42  | camellia-xts-plain64 | 256    | 256       |
+      | vcplay_test   | 0     | 42  | serpent-xts-plain64  | 256    | 0         |
+
   Scenario: Reject an incorrect PIM for test_sha512.vc
     Given I request information about volume test_sha512.vc using the following settings:
       | passphrase         | testtesttest       |

@@ -80,11 +80,11 @@ Given /^I map volume ([^\s]+) as ([^\s]+) using the following settings:$/ do |vo
 end
 
 
-Given /^I create a volume ([^\s]+) of size (\d+)M with the following parameters:$/ do |vol,size_mb,params|
+Given /^I create a volume ([^\s]+) of size (\d+)([KM]) with the following parameters:$/ do |vol,size,unit,params|
   create_hidden = false
   s = params.rows_hash
 
-  IO.popen("dd if=/dev/zero of=\"volumes/#{vol}\" bs=1M count=#{size_mb.to_i} status=noxfer") { |io| Process.wait(io.pid) }
+  IO.popen("dd if=/dev/zero of=\"volumes/#{vol}\" bs=1#{unit} count=#{size.to_i} status=noxfer") { |io| Process.wait(io.pid) }
   loop_dev = @losetup.get_device("volumes/#{vol}")
   @args = [
     "-c",
@@ -369,6 +369,26 @@ end
 Then /^I expect vcplay to report the following:$/ do |expected_info|
   expected_info.rows_hash.each_pair do |k,v|
     @info[k.downcase.strip].should == v.downcase
+  end
+end
+
+Then /^I expect volume (\S+) to match VeraCrypt volume (\S+) with passphrase "([^"]*)"$/ do |volume,reference,passphrase|
+  File.size("volumes/#{volume}").should == File.size("volumes/#{reference}")
+  ignored_properties = ['device', 'crc key data']
+
+  [false, true].each do |use_backup|
+    options = [['passphrase', passphrase]]
+    options << ['use_backup', 'yes'] if use_backup
+    settings = table(options)
+
+    step("I request information about volume #{reference} using the following settings:", settings)
+    step('I expect vcplay to succeed')
+    reference_info = @info.reject { |property, _value| ignored_properties.include?(property) }
+    reference_info.should_not be_empty
+
+    step("I request information about volume #{volume} using the following settings:", settings)
+    step('I expect vcplay to succeed')
+    @info.reject { |property, _value| ignored_properties.include?(property) }.should == reference_info
   end
 end
 
