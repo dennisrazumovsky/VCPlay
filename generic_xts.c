@@ -55,19 +55,23 @@ xts_crypt(struct xts_ctx *ctx, u_int8_t *data, u_int do_encrypt)
 	u_int i, carry_in, carry_out;
 	int err;
 
-	for (i = 0; i < ctx->blk_sz; i++)
+	for (i = 0; i < ctx->blk_sz; i++) {
 		block[i] = data[i] ^ ctx->tweak[i];
+	}
 
-	if (do_encrypt)
+	if (do_encrypt) {
 		err = ctx->encrypt_fn(ctx->ctx1, ctx->blk_sz, block, data);
-	else
+	} else {
 		err = ctx->decrypt_fn(ctx->ctx1, ctx->blk_sz, block, data);
+	}
 
-	if (err)
+	if (err) {
 		goto out;
+	}
 
-	for (i = 0; i < ctx->blk_sz; i++)
+	for (i = 0; i < ctx->blk_sz; i++) {
 		data[i] ^= ctx->tweak[i];
+	}
 
 	/* Exponentiate tweak */
 	carry_in = 0;
@@ -76,8 +80,9 @@ xts_crypt(struct xts_ctx *ctx, u_int8_t *data, u_int do_encrypt)
 		ctx->tweak[i] = (ctx->tweak[i] << 1) | (carry_in ? 1 : 0);
 		carry_in = carry_out;
 	}
-	if (carry_in)
+	if (carry_in) {
 		ctx->tweak[0] ^= XTS_ALPHA;
+	}
 
 out:
 	bzero(block, sizeof(block));
@@ -91,8 +96,9 @@ xts_init(struct xts_ctx *ctx, void *arg1, void *arg2, set_key_fn _set_key_fn,
 {
 	int err;
 
-	if (len != 32 && len != 64)
+	if (len != 32 && len != 64) {
 		return -1;
+	}
 
 	ctx->blk_sz = blk_sz;
 	ctx->encrypt_fn = _encrypt_fn;
@@ -101,8 +107,9 @@ xts_init(struct xts_ctx *ctx, void *arg1, void *arg2, set_key_fn _set_key_fn,
 	ctx->zero_key_fn = _zero_key_fn;
 
 	err = ctx->set_key_fn(&ctx->ctx1, arg1, arg2, key, len * 4);
-	if (err)
+	if (err) {
 		return -1;
+	}
 
 	err = ctx->set_key_fn(&ctx->ctx2, arg1, arg2, key + (len / 2),
 	    len * 4);
@@ -120,17 +127,20 @@ xts_encrypt(struct xts_ctx *ctx, u_int8_t *data, size_t len, uint8_t *iv)
 	uint64_t sector = *((uint64_t *)iv);
 	int err;
 
-	if ((len % ctx->blk_sz) != 0)
+	if ((len % ctx->blk_sz) != 0) {
 		return -1;
+	}
 
 	err = xts_reinit(ctx, sector);
-	if (err)
+	if (err) {
 		return err;
+	}
 
 	while (len > 0) {
 		err = xts_crypt(ctx, data, 1);
-		if (err)
+		if (err) {
 			return -1;
+		}
 
 		data += ctx->blk_sz;
 		len -= ctx->blk_sz;
@@ -145,17 +155,20 @@ xts_decrypt(struct xts_ctx *ctx, u_int8_t *data, size_t len, uint8_t *iv)
 	uint64_t sector = *((uint64_t *)iv);
 	int err;
 
-	if ((len % ctx->blk_sz) != 0)
+	if ((len % ctx->blk_sz) != 0) {
 		return -1;
+	}
 
 	err = xts_reinit(ctx, sector);
-	if (err)
+	if (err) {
 		return err;
+	}
 
 	while (len > 0) {
 		err = xts_crypt(ctx, data, 0);
-		if (err)
+		if (err) {
 			return -1;
+		}
 
 		data += ctx->blk_sz;
 		len -= ctx->blk_sz;

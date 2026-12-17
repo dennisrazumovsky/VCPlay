@@ -34,13 +34,13 @@
 #include "vcplay.h"
 
 typedef enum vc_api_op {
-	TC_OP_CREATE,
-	TC_OP_MAP,
-	TC_OP_UNMAP,
-	TC_OP_INFO,
-	TC_OP_INFO_MAPPED,
-	TC_OP_MODIFY,
-	TC_OP_RESTORE
+	VC_OP_CREATE,
+	VC_OP_MAP,
+	VC_OP_UNMAP,
+	VC_OP_INFO,
+	VC_OP_INFO_MAPPED,
+	VC_OP_MODIFY,
+	VC_OP_RESTORE
 } vc_api_op;
 
 struct _vc_api_task {

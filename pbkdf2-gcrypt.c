@@ -44,16 +44,17 @@ static
 int
 get_gcrypt_hash_id(struct pbkdf_prf_algo *hash)
 {
-	if	(strcmp(hash->algo, "RIPEMD160") == 0)
+	if (strcmp(hash->algo, "RIPEMD160") == 0) {
 		return GCRY_MD_RMD160;
-	else if (strcmp(hash->algo, "SHA512") == 0)
+	} else if (strcmp(hash->algo, "SHA512") == 0) {
 		return GCRY_MD_SHA512;
-	else if (strcmp(hash->algo, "SHA256") == 0)
+	} else if (strcmp(hash->algo, "SHA256") == 0) {
 		return GCRY_MD_SHA256;
-	else if	(strcmp(hash->algo, "whirlpool") == 0)
+	} else if (strcmp(hash->algo, "whirlpool") == 0) {
 		return GCRY_MD_WHIRLPOOL;
-	else
+	} else {
 		return -1;
+	}
 }
 
 int
@@ -65,10 +66,10 @@ pbkdf2(struct pbkdf_prf_algo *hash, const char *pass, int passlen,
 
 	err = gcry_kdf_derive(pass, passlen, GCRY_KDF_PBKDF2,
 	    get_gcrypt_hash_id(hash),
-            salt, saltlen, hash->iteration_count, keylen, out);
+	    salt, saltlen, hash->iteration_count, keylen, out);
 
 	if (err) {
-		tc_log(1, "Error in PBKDF2\n");
+		vc_log(1, "Error in PBKDF2\n");
 		return EINVAL;
 	}
 

@@ -62,8 +62,9 @@ static
 void
 sig_handler(int sig)
 {
-	if ((sig == SIGUSR1 || sig == SIGINFO) && (summary_fn != NULL))
+	if ((sig == SIGUSR1 || sig == SIGINFO) && (summary_fn != NULL)) {
 		summary_fn();
+	}
 }
 
 static
@@ -265,16 +266,16 @@ static struct option longopts[] = {
 	{ "insecure-erase",	no_argument,		NULL, 'z' },
 	{ "help",		no_argument,		NULL, 'h' },
 	{ "no-retries",		no_argument,		NULL, FLAG_LONG_NO_RETRIES },
-	{ NULL,			0,			NULL, 0 },
+	{ 0 },
 };
 
-#define _set_str_opt(opt) \
+#define _set_str_opt(opt)							\
 	do {									\
 		if ((opts->opt = strdup_safe_mem(optarg)) == NULL) {		\
 			fprintf(stderr, "Could not allocate safe mem.\n");	\
 			exit(EXIT_FAILURE);					\
 		}								\
-	} while(0)
+	} while (0)
 
 int
 main(int argc, char *argv[])
@@ -304,26 +305,30 @@ main(int argc, char *argv[])
 
 	while ((ch = getopt_long(argc, argv, "a:b:cd:ef:ghij:k:m:pPs:tu:vwx:y:z",
 	    longopts, NULL)) != -1) {
-		switch(ch) {
+		switch (ch) {
 		case 'a':
-			if (opts->prf_algo != NULL)
+			if (opts->prf_algo != NULL) {
 				usage();
+			}
 			if ((opts->prf_algo = check_prf_algo(optarg, 0, 0)) == NULL) {
-				if (strcmp(optarg, "help") == 0)
+				if (strcmp(optarg, "help") == 0) {
 					exit(EXIT_SUCCESS);
-				else
+				} else {
 					usage();
+				}
 				/* NOT REACHED */
 			}
 			break;
 		case 'b':
-			if (opts->cipher_chain != NULL)
+			if (opts->cipher_chain != NULL) {
 				usage();
+			}
 			if ((opts->cipher_chain = check_cipher_chain(optarg, 0)) == NULL) {
-				if (strcmp(optarg, "help") == 0)
+				if (strcmp(optarg, "help") == 0) {
 					exit(EXIT_SUCCESS);
-				else
+				} else {
 					usage();
+				}
 				/* NOT REACHED */
 			}
 			break;
@@ -366,11 +371,11 @@ main(int argc, char *argv[])
 			opts->prompt_passphrase = 1;
 			break;
 		case 's':
-			opts->flags |= TC_FLAG_SYS;
+			opts->flags |= VC_FLAG_SYS;
 			_set_str_opt(sys_dev);
 			break;
 		case 't':
-			opts->flags |= TC_FLAG_ALLOW_TRIM;
+			opts->flags |= VC_FLAG_ALLOW_TRIM;
 			break;
 		case 'u':
 			unmap_vol = 1;
@@ -379,31 +384,35 @@ main(int argc, char *argv[])
 		case 'v':
 			printf("vcplay v%d.%d\n", MAJ_VER, MIN_VER);
 			exit(EXIT_SUCCESS);
-			/* NOT REACHED */
+		/* NOT REACHED */
 		case 'w':
 			fprintf(stderr, "WARNING: Using urandom as source of "
 			    "entropy for key material is a really bad idea.\n");
 			opts->weak_keys_and_salt = 1;
 			break;
 		case 'x':
-			if (opts->h_prf_algo != NULL)
+			if (opts->h_prf_algo != NULL) {
 				usage();
+			}
 			if ((opts->h_prf_algo = check_prf_algo(optarg, 0, 0)) == NULL) {
-				if (strcmp(optarg, "help") == 0)
+				if (strcmp(optarg, "help") == 0) {
 					exit(EXIT_SUCCESS);
-				else
+				} else {
 					usage();
+				}
 				/* NOT REACHED */
 			}
 			break;
 		case 'y':
-			if (opts->h_cipher_chain != NULL)
+			if (opts->h_cipher_chain != NULL) {
 				usage();
+			}
 			if ((opts->h_cipher_chain = check_cipher_chain(optarg, 0)) == NULL) {
-				if (strcmp(optarg, "help") == 0)
+				if (strcmp(optarg, "help") == 0) {
 					exit(EXIT_SUCCESS);
-				else
+				} else {
 					usage();
+				}
 				/* NOT REACHED */
 			}
 			break;
@@ -411,7 +420,7 @@ main(int argc, char *argv[])
 			opts->secure_erase = 0;
 			break;
 		case FLAG_LONG_FDE:
-			opts->flags |= TC_FLAG_FDE;
+			opts->flags |= VC_FLAG_FDE;
 			break;
 		case 'P':
 		case FLAG_LONG_PIM_HIDDEN:
@@ -443,23 +452,24 @@ main(int argc, char *argv[])
 			if ((pim = get_pim(optarg)) < 0) {
 				return EXIT_FAILURE;
 			}
-			if (ch == FLAG_LONG_PIM_HIDDEN)
+			if (ch == FLAG_LONG_PIM_HIDDEN) {
 				opts->h_pim = pim;
-			else if (ch == FLAG_LONG_NEW_PIM)
+			} else if (ch == FLAG_LONG_NEW_PIM) {
 				opts->new_pim = pim;
-			else
+			} else {
 				opts->pim = pim;
+			}
 			break;
 		}
 		case FLAG_LONG_USE_BACKUP:
-			opts->flags |= TC_FLAG_BACKUP;
+			opts->flags |= VC_FLAG_BACKUP;
 			break;
 		case FLAG_LONG_USE_HDR_FILE:
-			opts->flags |= TC_FLAG_HDR_FROM_FILE;
+			opts->flags |= VC_FLAG_HDR_FROM_FILE;
 			_set_str_opt(hdr_file_in);
 			break;
 		case FLAG_LONG_USE_HHDR_FILE:
-			opts->flags |= TC_FLAG_H_HDR_FROM_FILE;
+			opts->flags |= VC_FLAG_H_HDR_FROM_FILE;
 			_set_str_opt(h_hdr_file_in);
 			break;
 		case FLAG_LONG_MOD:
@@ -472,23 +482,25 @@ main(int argc, char *argv[])
 			}
 			break;
 		case FLAG_LONG_MOD_PRF:
-			if (opts->new_prf_algo != NULL)
+			if (opts->new_prf_algo != NULL) {
 				usage();
+			}
 			if ((opts->new_prf_algo = check_prf_algo(optarg, 0, 0)) == NULL) {
-				if (strcmp(optarg, "help") == 0)
+				if (strcmp(optarg, "help") == 0) {
 					exit(EXIT_SUCCESS);
-				else
+				} else {
 					usage();
+				}
 				/* NOT REACHED */
 			}
 			break;
 		case FLAG_LONG_MOD_NONE:
 			opts->new_prf_algo = NULL;
-			opts->flags |= TC_FLAG_ONLY_RESTORE;
-			opts->flags |= TC_FLAG_BACKUP;
+			opts->flags |= VC_FLAG_ONLY_RESTORE;
+			opts->flags |= VC_FLAG_BACKUP;
 			break;
 		case FLAG_LONG_MOD_TO_FILE:
-			opts->flags |= TC_FLAG_SAVE_TO_FILE;
+			opts->flags |= VC_FLAG_SAVE_TO_FILE;
 			_set_str_opt(hdr_file_out);
 			break;
 		case FLAG_LONG_NO_RETRIES:
@@ -508,22 +520,22 @@ main(int argc, char *argv[])
 	/* Check arguments */
 	if (!(((map_vol || info_vol || create_vol || modify_vol) && opts->dev != NULL) ||
 	    ((unmap_vol || info_map) && opts->map_name != NULL)) ||
-	    (TC_FLAG_SET(opts->flags, SYS) && TC_FLAG_SET(opts->flags, FDE)) ||
+	    (VC_FLAG_SET(opts->flags, SYS) && VC_FLAG_SET(opts->flags, FDE)) ||
 	    (has_pim_option && !map_vol && !info_vol && !modify_vol &&
-	    (!create_vol || TC_FLAG_SET(opts->flags, SYS) || TC_FLAG_SET(opts->flags, FDE))) ||
+	    (!create_vol || VC_FLAG_SET(opts->flags, SYS) || VC_FLAG_SET(opts->flags, FDE))) ||
 	    (modify_vol && opts->h_pim >= 0) ||
 	    (!modify_vol && opts->new_pim >= 0) ||
 	    (map_vol + info_vol + create_vol + unmap_vol + info_map + modify_vol > 1) ||
 	    (opts->hidden && !create_vol) ||
-	    (TC_FLAG_SET(opts->flags, SYS) && (opts->sys_dev == NULL)) ||
-	    (TC_FLAG_SET(opts->flags, ONLY_RESTORE) && (opts->n_newkeyfiles > 0 || opts->new_prf_algo != NULL)) ||
-	    (TC_FLAG_SET(opts->flags, BACKUP) && (opts->sys_dev != NULL || TC_FLAG_SET(opts->flags, FDE))) ||
+	    (VC_FLAG_SET(opts->flags, SYS) && (opts->sys_dev == NULL)) ||
+	    (VC_FLAG_SET(opts->flags, ONLY_RESTORE) && (opts->n_newkeyfiles > 0 || opts->new_prf_algo != NULL)) ||
+	    (VC_FLAG_SET(opts->flags, BACKUP) && (opts->sys_dev != NULL || VC_FLAG_SET(opts->flags, FDE))) ||
 	    (map_vol && (opts->map_name == NULL)) ||
 	    (unmap_vol && (opts->map_name == NULL)) ||
 	    (!modify_vol && opts->n_newkeyfiles > 0) ||
 	    (!modify_vol && opts->new_prf_algo != NULL) ||
-	    (!modify_vol && TC_FLAG_SET(opts->flags, ONLY_RESTORE)) ||
-	    (!modify_vol && TC_FLAG_SET(opts->flags, SAVE_TO_FILE)) ||
+	    (!modify_vol && VC_FLAG_SET(opts->flags, ONLY_RESTORE)) ||
+	    (!modify_vol && VC_FLAG_SET(opts->flags, SAVE_TO_FILE)) ||
 	    (!(opts->protect_hidden || create_vol) && opts->n_hkeyfiles > 0)) {
 		usage();
 		/* NOT REACHED */
@@ -552,7 +564,7 @@ main(int argc, char *argv[])
 	if (create_vol) {
 		error = create_volume(opts);
 		if (error) {
-			tc_log(1, "could not create new volume on %s\n", opts->dev);
+			vc_log(1, "could not create new volume on %s\n", opts->dev);
 		}
 	} else if (info_map) {
 		error = info_mapped_volume(opts);

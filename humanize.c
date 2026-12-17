@@ -54,11 +54,12 @@ _humanize_number(char *buf, size_t bufsz, uint64_t num)
 		++prefixp;
 	}
 
-	if (d > 0)
-		ret = snprintf(buf, bufsz, "%"PRIu64".%"PRIu64" %c",
+	if (d > 0) {
+		ret = snprintf(buf, bufsz, "%" PRIu64 ".%" PRIu64 " %c",
 		    i, d, *prefixp);
-	else
-		ret = snprintf(buf, bufsz, "%"PRIu64" %c", i, *prefixp);
+	} else {
+		ret = snprintf(buf, bufsz, "%" PRIu64 " %c", i, *prefixp);
+	}
 
 
 	if ((ret < 0) || ((size_t)ret >= bufsz)) {
@@ -83,8 +84,9 @@ _dehumanize_number(const char *buf, uint64_t *dest)
 	}
 
 	len = strlen(buf);
-	if (tolower(buf[len-1]) == 'b')
+	if (tolower(buf[len-1]) == 'b') {
 		--len;
+	}
 
 	multiplier = 1;
 
@@ -138,11 +140,13 @@ _dehumanize_number(const char *buf, uint64_t *dest)
 	}
 
 	if (d != 0) {
-		while (d < 100)
+		while (d < 100) {
 			d *= 10;
+		}
 
-		while (d > 1000)
+		while (d > 1000) {
 			d /= 10;
+		}
 	}
 
 	d *= (multiplier/1024);
@@ -168,8 +172,9 @@ int main(int argc, char *argv[])
 	uint64_t n, out;
 	int err;
 
-	if (argc < 3)
+	if (argc < 3) {
 		return -1;
+	}
 
 	n = strtoull(argv[1], NULL, 10);
 
@@ -179,12 +184,12 @@ int main(int argc, char *argv[])
 	err = _dehumanize_number(buf, &out);
 	assert(err == 0);
 
-	printf("Converting: %"PRIu64" => %s => %"PRIu64"\n", n, buf, out);
+	printf("Converting: %" PRIu64 " => %s => %" PRIu64 "\n", n, buf, out);
 
 	err = _dehumanize_number(argv[2], &out);
 	assert (err == 0);
 
-	printf("Converting: %s => %"PRIu64"\n", argv[2], out);
+	printf("Converting: %s => %" PRIu64 "\n", argv[2], out);
 
 	return 0;
 }

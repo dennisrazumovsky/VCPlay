@@ -72,26 +72,27 @@ setallowsoft(int new)
 
 static
 int
-get_cryptodev_cipher_id(struct tc_crypto_algo *cipher)
+get_cryptodev_cipher_id(struct vc_crypto_algo *cipher)
 {
-	if	(strcmp(cipher->name, "AES-128-XTS") == 0)
+	if (strcmp(cipher->name, "AES-128-XTS") == 0) {
 		return CRYPTO_AES_XTS;
-	else if (strcmp(cipher->name, "AES-256-XTS") == 0)
+	} else if (strcmp(cipher->name, "AES-256-XTS") == 0) {
 		return CRYPTO_AES_XTS;
-	else if (strcmp(cipher->name, "TWOFISH-128-XTS") == 0)
+	} else if (strcmp(cipher->name, "TWOFISH-128-XTS") == 0) {
 		return CRYPTO_TWOFISH_XTS;
-	else if (strcmp(cipher->name, "TWOFISH-256-XTS") == 0)
+	} else if (strcmp(cipher->name, "TWOFISH-256-XTS") == 0) {
 		return CRYPTO_TWOFISH_XTS;
-	else if (strcmp(cipher->name, "SERPENT-128-XTS") == 0)
+	} else if (strcmp(cipher->name, "SERPENT-128-XTS") == 0) {
 		return CRYPTO_SERPENT_XTS;
-	else if (strcmp(cipher->name, "SERPENT-256-XTS") == 0)
+	} else if (strcmp(cipher->name, "SERPENT-256-XTS") == 0) {
 		return CRYPTO_SERPENT_XTS;
-	else
+	} else {
 		return -1;
+	}
 }
 
 int
-syscrypt(struct tc_crypto_algo *cipher, unsigned char *key, size_t klen, unsigned char *iv,
+syscrypt(struct vc_crypto_algo *cipher, unsigned char *key, size_t klen, unsigned char *iv,
     unsigned char *in, unsigned char *out, size_t len, int do_encrypt)
 {
 	struct session_op session;
@@ -101,7 +102,7 @@ syscrypt(struct tc_crypto_algo *cipher, unsigned char *key, size_t klen, unsigne
 
 	cipher_id = get_cryptodev_cipher_id(cipher);
 	if (cipher_id < 0) {
-		tc_log(1, "Cipher %s not found\n",
+		vc_log(1, "Cipher %s not found\n",
 		    cipher->name);
 		return ENOENT;
 	}
@@ -144,21 +145,24 @@ syscrypt(struct tc_crypto_algo *cipher, unsigned char *key, size_t klen, unsigne
 	return (0);
 
 err:
-	if (fd != -1)
+	if (fd != -1) {
 		close(fd);
-	if (cryptodev_fd != -1)
+	}
+	if (cryptodev_fd != -1) {
 		close(cryptodev_fd);
+	}
 	return (-1);
 }
 
 int
-tc_crypto_init(void)
+vc_crypto_init(void)
 {
 	int allowed;
 
 	allowed = getallowsoft();
-	if (allowed == 0)
+	if (allowed == 0) {
 		setallowsoft(1);
+	}
 
 	return 0;
 }

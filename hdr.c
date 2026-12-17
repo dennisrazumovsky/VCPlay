@@ -56,9 +56,9 @@ struct sig_hdr_cfg {
 };
 
 struct sig_hdr_cfg sig_hdr_cfgs[] = {
-	{ TC_SIG,	0x0007 },
-	{ VC_SIG,	VC_MIN_VER },
-	{ NULL,		0x0000 }
+	{ TRUECRYPT_SIG,	0x0007 },
+	{ VERACRYPT_SIG,	VERACRYPT_MIN_VER },
+	{ 0 }
 };
 
 static
@@ -68,38 +68,39 @@ struct sig_hdr_cfg *hdr_cfg_from_sig(const char *sig)
 	const struct sig_hdr_cfg *cfg;
 
 	for (cfg = &sig_hdr_cfgs[0]; cfg->sig != NULL; cfg++) {
-		if (strcmp(cfg->sig, sig) == 0)
+		if (strcmp(cfg->sig, sig) == 0) {
 			return cfg;
+		}
 	}
 
 	return NULL;
 }
 
-struct tchdr_dec *
-decrypt_hdr(struct tchdr_enc *ehdr, struct tc_cipher_chain *cipher_chain,
+struct vc_hdr_dec *
+decrypt_hdr(struct vc_hdr_enc *ehdr, struct vc_cipher_chain *cipher_chain,
     unsigned char *key)
 {
-	struct tchdr_dec *dhdr;
+	struct vc_hdr_dec *dhdr;
 	unsigned char iv[128];
 	int error;
 
-	if ((dhdr = alloc_safe_mem(sizeof(struct tchdr_dec))) == NULL) {
-		tc_log(1, "Error allocating safe tchdr_dec memory\n");
+	if ((dhdr = alloc_safe_mem(sizeof(struct vc_hdr_dec))) == NULL) {
+		vc_log(1, "Error allocating safe vc_hdr_dec memory\n");
 		return NULL;
 	}
 
 	memset(iv, 0, sizeof(iv));
 
-	error = tc_decrypt(cipher_chain, key, iv, ehdr->enc,
-	    sizeof(struct tchdr_dec), (unsigned char *)dhdr);
+	error = vc_decrypt(cipher_chain, key, iv, ehdr->enc,
+	    sizeof(struct vc_hdr_dec), (unsigned char *)dhdr);
 	if (error) {
-		tc_log(1, "Header decryption failed\n");
+		vc_log(1, "Header decryption failed\n");
 		free_safe_mem(dhdr);
 		return NULL;
 	}
 
-	BE_TO_HOST(16, dhdr->tc_ver);
-	LE_TO_HOST(16, dhdr->tc_min_ver);
+	BE_TO_HOST(16, dhdr->version);
+	LE_TO_HOST(16, dhdr->min_version);
 	BE_TO_HOST(32, dhdr->crc_keys);
 	BE_TO_HOST(64, dhdr->vol_ctime);
 	BE_TO_HOST(64, dhdr->hdr_ctime);
@@ -115,11 +116,11 @@ decrypt_hdr(struct tchdr_enc *ehdr, struct tc_cipher_chain *cipher_chain,
 }
 
 int
-verify_hdr(struct tchdr_dec *hdr, struct pbkdf_prf_algo *prf_algo)
+verify_hdr(struct vc_hdr_dec *hdr, struct pbkdf_prf_algo *prf_algo)
 {
 	uint32_t crc;
 
-	if (memcmp(hdr->tc_str, prf_algo->sig, sizeof(hdr->tc_str)) != 0) {
+	if (memcmp(hdr->signature, prf_algo->sig, sizeof(hdr->signature)) != 0) {
 #ifdef DEBUG
 		fprintf(stderr, "Signature mismatch\n");
 #endif
@@ -134,11 +135,11 @@ verify_hdr(struct tchdr_dec *hdr, struct pbkdf_prf_algo *prf_algo)
 		return 0;
 	}
 
-	switch(hdr->tc_ver) {
+	switch (hdr->version) {
 	case 1:
 	case 2:
 		/* Unsupported header version */
-		tc_log(1, "Header version %d unsupported\n", hdr->tc_ver);
+		vc_log(1, "Header version %d unsupported\n", hdr->version);
 		return 0;
 
 	case 3:
@@ -150,14 +151,14 @@ verify_hdr(struct tchdr_dec *hdr, struct pbkdf_prf_algo *prf_algo)
 	return 1;
 }
 
-struct tchdr_enc *
+struct vc_hdr_enc *
 create_hdr(unsigned char *pass, int passlen, struct pbkdf_prf_algo *prf_algo,
-    struct tc_cipher_chain *cipher_chain, size_t sec_sz,
+    struct vc_cipher_chain *cipher_chain, size_t sec_sz,
     disksz_t total_blocks __unused,
-    off_t offset, disksz_t blocks, int hidden, int weak, struct tchdr_enc **backup_hdr)
+    off_t offset, disksz_t blocks, int hidden, int weak, struct vc_hdr_enc **backup_hdr)
 {
-	struct tchdr_enc *ehdr, *ehdr_backup;
-	struct tchdr_dec *dhdr;
+	struct vc_hdr_enc *ehdr, *ehdr_backup;
+	struct vc_hdr_dec *dhdr;
 	unsigned char *key, *key_backup;
 	unsigned char iv[128];
 	const struct sig_hdr_cfg *hdr_cfg;
@@ -167,43 +168,44 @@ create_hdr(unsigned char *pass, int passlen, struct pbkdf_prf_algo *prf_algo,
 	dhdr = NULL;
 	ehdr = ehdr_backup = NULL;
 
-	if (backup_hdr != NULL)
+	if (backup_hdr != NULL) {
 		*backup_hdr = NULL;
+	}
 
-	if ((dhdr = (struct tchdr_dec *)alloc_safe_mem(sizeof(*dhdr))) == NULL) {
-		tc_log(1, "could not allocate safe dhdr memory\n");
+	if ((dhdr = (struct vc_hdr_dec *)alloc_safe_mem(sizeof(*dhdr))) == NULL) {
+		vc_log(1, "could not allocate safe dhdr memory\n");
 		goto error;
 	}
 
-	if ((ehdr = (struct tchdr_enc *)alloc_safe_mem(sizeof(*ehdr))) == NULL) {
-		tc_log(1, "could not allocate safe ehdr memory\n");
+	if ((ehdr = (struct vc_hdr_enc *)alloc_safe_mem(sizeof(*ehdr))) == NULL) {
+		vc_log(1, "could not allocate safe ehdr memory\n");
 		goto error;
 	}
 
-	if ((ehdr_backup = (struct tchdr_enc *)alloc_safe_mem
-	    (sizeof(*ehdr_backup))) == NULL) {
-		tc_log(1, "could not allocate safe ehdr_backup memory\n");
+	if ((ehdr_backup = (struct vc_hdr_enc *)alloc_safe_mem
+	            (sizeof(*ehdr_backup))) == NULL) {
+		vc_log(1, "could not allocate safe ehdr_backup memory\n");
 		goto error;
 	}
 
 	if ((key = alloc_safe_mem(MAX_KEYSZ)) == NULL) {
-		tc_log(1, "could not allocate safe key memory\n");
+		vc_log(1, "could not allocate safe key memory\n");
 		goto error;
 	}
 
 	if ((key_backup = alloc_safe_mem(MAX_KEYSZ)) == NULL) {
-		tc_log(1, "could not allocate safe backup key memory\n");
+		vc_log(1, "could not allocate safe backup key memory\n");
 		goto error;
 	}
 
 	if ((error = get_random(ehdr->salt, sizeof(ehdr->salt), weak)) != 0) {
-		tc_log(1, "could not get salt\n");
+		vc_log(1, "could not get salt\n");
 		goto error;
 	}
 
 	if ((error = get_random(ehdr_backup->salt, sizeof(ehdr_backup->salt), weak))
 	    != 0) {
-		tc_log(1, "could not get salt for backup header\n");
+		vc_log(1, "could not get salt for backup header\n");
 		goto error;
 	}
 
@@ -211,7 +213,7 @@ create_hdr(unsigned char *pass, int passlen, struct pbkdf_prf_algo *prf_algo,
 	    ehdr->salt, sizeof(ehdr->salt),
 	    MAX_KEYSZ, key);
 	if (error) {
-		tc_log(1, "could not derive key\n");
+		vc_log(1, "could not derive key\n");
 		goto error;
 	}
 
@@ -219,36 +221,37 @@ create_hdr(unsigned char *pass, int passlen, struct pbkdf_prf_algo *prf_algo,
 	    ehdr_backup->salt, sizeof(ehdr_backup->salt),
 	    MAX_KEYSZ, key_backup);
 	if (error) {
-		tc_log(1, "could not derive backup key\n");
+		vc_log(1, "could not derive backup key\n");
 		goto error;
 	}
 
 	memset(dhdr, 0, sizeof(*dhdr));
 
 	if ((error = get_random(dhdr->keys, sizeof(dhdr->keys), weak)) != 0) {
-		tc_log(1, "could not get key random bits\n");
+		vc_log(1, "could not get key random bits\n");
 		goto error;
 	}
 
 	if ((hdr_cfg = hdr_cfg_from_sig(prf_algo->sig)) == NULL) {
-		tc_log(1, "could not find internal header configuration\n");
+		vc_log(1, "could not find internal header configuration\n");
 		goto error;
 	}
 
-	memcpy(dhdr->tc_str, prf_algo->sig, 4);
-	dhdr->tc_ver = 5;
-	dhdr->tc_min_ver = hdr_cfg->min_ver;
+	memcpy(dhdr->signature, prf_algo->sig, 4);
+	dhdr->version = 5;
+	dhdr->min_version = hdr_cfg->min_ver;
 	dhdr->crc_keys = crc32((void *)&dhdr->keys, 256);
 	dhdr->sz_vol = blocks * sec_sz;
-	if (hidden)
+	if (hidden) {
 		dhdr->sz_hidvol = dhdr->sz_vol;
+	}
 	dhdr->off_mk_scope = offset * sec_sz;
 	dhdr->sz_mk_scope = blocks * sec_sz;
 	dhdr->sec_sz = sec_sz;
 	dhdr->flags = 0;
 
-	HOST_TO_BE(16, dhdr->tc_ver);
-	HOST_TO_LE(16, dhdr->tc_min_ver);
+	HOST_TO_BE(16, dhdr->version);
+	HOST_TO_LE(16, dhdr->min_version);
 	HOST_TO_BE(32, dhdr->crc_keys);
 	HOST_TO_BE(64, dhdr->sz_vol);
 	HOST_TO_BE(64, dhdr->sz_hidvol);
@@ -257,23 +260,23 @@ create_hdr(unsigned char *pass, int passlen, struct pbkdf_prf_algo *prf_algo,
 	HOST_TO_BE(32, dhdr->sec_sz);
 	HOST_TO_BE(32, dhdr->flags);
 
-	dhdr->crc_dhdr = crc32(dhdr, offsetof(struct tchdr_dec, crc_dhdr));
+	dhdr->crc_dhdr = crc32(dhdr, offsetof(struct vc_hdr_dec, crc_dhdr));
 	HOST_TO_BE(32, dhdr->crc_dhdr);
 
 	memset(iv, 0, sizeof(iv));
-	error = tc_encrypt(cipher_chain, key, iv, (unsigned char *)dhdr,
-	    sizeof(struct tchdr_dec), ehdr->enc);
+	error = vc_encrypt(cipher_chain, key, iv, (unsigned char *)dhdr,
+	    sizeof(struct vc_hdr_dec), ehdr->enc);
 	if (error) {
-		tc_log(1, "Header encryption failed\n");
+		vc_log(1, "Header encryption failed\n");
 		goto error;
 	}
 
 	memset(iv, 0, sizeof(iv));
-	error = tc_encrypt(cipher_chain, key_backup, iv,
+	error = vc_encrypt(cipher_chain, key_backup, iv,
 	    (unsigned char *)dhdr,
-	    sizeof(struct tchdr_dec), ehdr_backup->enc);
+	    sizeof(struct vc_hdr_dec), ehdr_backup->enc);
 	if (error) {
-		tc_log(1, "Backup header encryption failed\n");
+		vc_log(1, "Backup header encryption failed\n");
 		goto error;
 	}
 
@@ -281,72 +284,78 @@ create_hdr(unsigned char *pass, int passlen, struct pbkdf_prf_algo *prf_algo,
 	free_safe_mem(key_backup);
 	free_safe_mem(dhdr);
 
-	if (backup_hdr != NULL)
+	if (backup_hdr != NULL) {
 		*backup_hdr = ehdr_backup;
-	else
+	} else {
 		free_safe_mem(ehdr_backup);
+	}
 
 	return ehdr;
 	/* NOT REACHED */
 
 error:
-	if (key)
+	if (key) {
 		free_safe_mem(key);
-	if (key_backup)
+	}
+	if (key_backup) {
 		free_safe_mem(key_backup);
-	if (dhdr)
+	}
+	if (dhdr) {
 		free_safe_mem(dhdr);
-	if (ehdr)
+	}
+	if (ehdr) {
 		free_safe_mem(ehdr);
-	if (ehdr_backup)
+	}
+	if (ehdr_backup) {
 		free_safe_mem(ehdr_backup);
+	}
 
 	return NULL;
 }
 
-struct tchdr_enc *copy_reencrypt_hdr(unsigned char *pass, int passlen,
+struct vc_hdr_enc *copy_reencrypt_hdr(unsigned char *pass, int passlen,
     struct pbkdf_prf_algo *prf_algo, int weak, struct vcplay_info *info,
-    struct tchdr_enc **backup_hdr)
+    struct vc_hdr_enc **backup_hdr)
 {
-	struct tchdr_enc *ehdr, *ehdr_backup;
+	struct vc_hdr_enc *ehdr, *ehdr_backup;
 	unsigned char *key, *key_backup;
 	unsigned char iv[128];
 	const struct sig_hdr_cfg *hdr_cfg;
-	const uint16_t header_version = info->hdr->tc_ver;
+	const uint16_t header_version = info->hdr->version;
 	int error;
 
 	key = key_backup = NULL;
 	ehdr = ehdr_backup = NULL;
 
-	if ((ehdr = (struct tchdr_enc *)alloc_safe_mem(sizeof(*ehdr))) == NULL) {
-		tc_log(1, "could not allocate safe ehdr memory\n");
+	if ((ehdr = (struct vc_hdr_enc *)alloc_safe_mem(sizeof(*ehdr))) == NULL) {
+		vc_log(1, "could not allocate safe ehdr memory\n");
 		goto error;
 	}
 
-	if ((ehdr_backup = (struct tchdr_enc *)alloc_safe_mem
-	    (sizeof(*ehdr_backup))) == NULL) {
-		tc_log(1, "could not allocate safe ehdr_backup memory\n");
+	if ((ehdr_backup = (struct vc_hdr_enc *)alloc_safe_mem
+	            (sizeof(*ehdr_backup))) == NULL) {
+		vc_log(1, "could not allocate safe ehdr_backup memory\n");
 		goto error;
 	}
 
 	if ((key = alloc_safe_mem(MAX_KEYSZ)) == NULL) {
-		tc_log(1, "could not allocate safe key memory\n");
+		vc_log(1, "could not allocate safe key memory\n");
 		goto error;
 	}
 
 	if ((key_backup = alloc_safe_mem(MAX_KEYSZ)) == NULL) {
-		tc_log(1, "could not allocate safe backup key memory\n");
+		vc_log(1, "could not allocate safe backup key memory\n");
 		goto error;
 	}
 
 	if ((error = get_random(ehdr->salt, sizeof(ehdr->salt), weak)) != 0) {
-		tc_log(1, "could not get salt\n");
+		vc_log(1, "could not get salt\n");
 		goto error;
 	}
 
 	if ((error = get_random(ehdr_backup->salt, sizeof(ehdr_backup->salt), weak))
 	    != 0) {
-		tc_log(1, "could not get salt for backup header\n");
+		vc_log(1, "could not get salt for backup header\n");
 		goto error;
 	}
 
@@ -354,7 +363,7 @@ struct tchdr_enc *copy_reencrypt_hdr(unsigned char *pass, int passlen,
 	    ehdr->salt, sizeof(ehdr->salt),
 	    MAX_KEYSZ, key);
 	if (error) {
-		tc_log(1, "could not derive key\n");
+		vc_log(1, "could not derive key\n");
 		goto error;
 	}
 
@@ -362,21 +371,21 @@ struct tchdr_enc *copy_reencrypt_hdr(unsigned char *pass, int passlen,
 	    ehdr_backup->salt, sizeof(ehdr_backup->salt),
 	    MAX_KEYSZ, key_backup);
 	if (error) {
-		tc_log(1, "could not derive backup key\n");
+		vc_log(1, "could not derive backup key\n");
 		goto error;
 	}
 
 	if ((hdr_cfg = hdr_cfg_from_sig(prf_algo->sig)) == NULL) {
-		tc_log(1, "could not find internal header configuration\n");
+		vc_log(1, "could not find internal header configuration\n");
 		goto error;
 	}
 
 	/* Update signature and min_ver depending on selected PBKDF2 PRF algo */
-	memcpy(info->hdr->tc_str, prf_algo->sig, 4);
-	info->hdr->tc_min_ver = hdr_cfg->min_ver;
+	memcpy(info->hdr->signature, prf_algo->sig, 4);
+	info->hdr->min_version = hdr_cfg->min_ver;
 
-	HOST_TO_BE(16, info->hdr->tc_ver);
-	HOST_TO_LE(16, info->hdr->tc_min_ver);
+	HOST_TO_BE(16, info->hdr->version);
+	HOST_TO_LE(16, info->hdr->min_version);
 	HOST_TO_BE(32, info->hdr->crc_keys);
 	HOST_TO_BE(64, info->hdr->vol_ctime);
 	HOST_TO_BE(64, info->hdr->hdr_ctime);
@@ -386,47 +395,53 @@ struct tchdr_enc *copy_reencrypt_hdr(unsigned char *pass, int passlen,
 	HOST_TO_BE(64, info->hdr->sz_mk_scope);
 	HOST_TO_BE(32, info->hdr->sec_sz);
 	HOST_TO_BE(32, info->hdr->flags);
-	if (header_version >= 4)
-		info->hdr->crc_dhdr = crc32(info->hdr, offsetof(struct tchdr_dec, crc_dhdr));
+	if (header_version >= 4) {
+		info->hdr->crc_dhdr = crc32(info->hdr, offsetof(struct vc_hdr_dec, crc_dhdr));
+	}
 	HOST_TO_BE(32, info->hdr->crc_dhdr);
 
 	memset(iv, 0, sizeof(iv));
-	error = tc_encrypt(info->cipher_chain, key, iv,
-	    (unsigned char *)info->hdr, sizeof(struct tchdr_dec), ehdr->enc);
+	error = vc_encrypt(info->cipher_chain, key, iv,
+	    (unsigned char *)info->hdr, sizeof(struct vc_hdr_dec), ehdr->enc);
 	if (error) {
-		tc_log(1, "Header encryption failed\n");
+		vc_log(1, "Header encryption failed\n");
 		goto error;
 	}
 
 	memset(iv, 0, sizeof(iv));
-	error = tc_encrypt(info->cipher_chain, key_backup, iv,
+	error = vc_encrypt(info->cipher_chain, key_backup, iv,
 	    (unsigned char *)info->hdr,
-	    sizeof(struct tchdr_dec), ehdr_backup->enc);
+	    sizeof(struct vc_hdr_dec), ehdr_backup->enc);
 	if (error) {
-		tc_log(1, "Backup header encryption failed\n");
+		vc_log(1, "Backup header encryption failed\n");
 		goto error;
 	}
 
 	free_safe_mem(key);
 	free_safe_mem(key_backup);
 
-	if (backup_hdr != NULL)
+	if (backup_hdr != NULL) {
 		*backup_hdr = ehdr_backup;
-	else
+	} else {
 		free_safe_mem(ehdr_backup);
+	}
 
 	return ehdr;
 	/* NOT REACHED */
 
 error:
-	if (key)
+	if (key) {
 		free_safe_mem(key);
-	if (key_backup)
+	}
+	if (key_backup) {
 		free_safe_mem(key_backup);
-	if (ehdr)
+	}
+	if (ehdr) {
 		free_safe_mem(ehdr);
-	if (ehdr_backup)
+	}
+	if (ehdr_backup) {
 		free_safe_mem(ehdr_backup);
+	}
 
 	return NULL;
 }

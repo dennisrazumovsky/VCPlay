@@ -45,14 +45,14 @@ pbkdf2(struct pbkdf_prf_algo *hash, const char *pass, int passlen,
 
 	md = EVP_get_digestbyname(hash->algo);
 	if (md == NULL) {
-		tc_log(1, "Hash %s not found\n", hash->algo);
+		vc_log(1, "Hash %s not found\n", hash->algo);
 		return ENOENT;
 	}
 	r = PKCS5_PBKDF2_HMAC(pass, passlen, salt, saltlen,
 	    hash->iteration_count, md, keylen, out);
 
 	if (r == 0) {
-		tc_log(1, "Error in PBKDF2\n");
+		vc_log(1, "Error in PBKDF2\n");
 		return EINVAL;
 	}
 

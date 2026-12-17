@@ -80,6 +80,10 @@ OBJS_LIB= $(OBJS) vcplay_api.o
 
 all: vcplay libvcplay.so libvcplay.a
 
+.PHONY: fmt
+fmt:
+	uncrustify -c Uncrustify.cfg -l C --replace --no-backup $(wildcard *.c *.h)
+
 %.o: %.c
 	$(CC) $(COMMON_CFLAGS) $(CFLAGS)   -c -o $@ $<
 

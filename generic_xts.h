@@ -21,7 +21,7 @@
 #include <inttypes.h>
 #define XTS_MAX_BLOCKSIZE	16
 #define XTS_IVSIZE		8
-#define XTS_ALPHA		0x87	/* GF(2^128) generator polynomial */
+#define XTS_ALPHA		0x87    /* GF(2^128) generator polynomial */
 
 typedef int (*encrypt_decrypt_fn)(void *, size_t, const uint8_t *, uint8_t *);
 typedef int (*set_key_fn)(void **, void *, void *, const uint8_t *, int);
