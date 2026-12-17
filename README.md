@@ -197,6 +197,12 @@ Or, if you only want the command line tool:
 
     make -f Makefile.classic vcplay
 
+### Formatting C code
+
+With Uncrustify installed, the following command formats the C sources and
+headers in place.
+
+    make -f Makefile.classic fmt
 
 ## Library
 
