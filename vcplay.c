@@ -31,10 +31,6 @@
 #include <sys/types.h>
 #include <sys/stat.h>
 
-#if defined(__DragonFly__)
-#include <sys/param.h>
-#endif
-
 #include <stdio.h>
 #include <stdlib.h>
 #include <stdarg.h>
@@ -44,14 +40,9 @@
 #include <string.h>
 #include <err.h>
 #include <time.h>
-#if defined(__linux__)
 #include <libdevmapper.h>
 #include <uuid/uuid.h>
 #include <sys/sysmacros.h>
-#elif defined(__DragonFly__)
-#include <libdm.h>
-#include <uuid.h>
-#endif
 
 #include <dirent.h>
 
@@ -61,7 +52,7 @@
 
 
 /* XXX TODO:
- *  - LRW-benbi support? needs further work in dm-crypt and even opencrypto
+ *  - LRW-benbi support? needs further work in dm-crypt
  *  - secure buffer review (i.e: is everything that needs it using secure mem?)
  *  - mlockall? (at least MCL_FUTURE, which is the only one we support)
  */
@@ -1547,18 +1538,6 @@ out:
 	return error;
 }
 
-#if defined(__DragonFly__)
-static
-int
-xlate_maj_min(const char *start_path __unused, int max_depth __unused,
-    char *buf, size_t bufsz, uint32_t maj, uint32_t min)
-{
-	dev_t dev = makedev(maj, min);
-
-	snprintf(buf, bufsz, "/dev/%s", devname(dev, S_IFCHR));
-	return 1;
-}
-#else
 static
 int
 xlate_maj_min(const char *start_path, int max_depth, char *buf, size_t bufsz,
@@ -1628,7 +1607,6 @@ xlate_maj_min(const char *start_path, int max_depth, char *buf, size_t bufsz,
 
 	return found ? 0 : -ENOENT;
 }
-#endif
 
 static
 struct vcplay_dm_table *
@@ -1908,7 +1886,6 @@ out:
 	return ret;
 }
 
-#if defined(__linux__)
 static void
 log_kernel_crypto_options(const struct vc_crypto_algo *cipher)
 {
@@ -1916,7 +1893,6 @@ log_kernel_crypto_options(const struct vc_crypto_algo *cipher)
 	    "Check kernel support for %s (%s) and XTS mode (CONFIG_CRYPTO_XTS).\n",
 	    cipher->display_name, cipher->display_name, cipher->kernel_config);
 }
-#endif
 
 int
 dm_setup(const char *mapname, struct vcplay_info *info)
@@ -1928,9 +1904,6 @@ dm_setup(const char *mapname, struct vcplay_info *info)
 	char *uu, *uu_temp;
 	char *uu_stack[64];
 	int uu_stack_idx;
-#if defined(__DragonFly__)
-	uint32_t status;
-#endif
 	int r, ret = 0;
 	int j, len;
 	off_t start, offset;
@@ -1998,7 +1971,6 @@ dm_setup(const char *mapname, struct vcplay_info *info)
 			goto out;
 		}
 
-#if defined(__linux__)
 		uuid_generate(info->uuid);
 		if ((uu_temp = malloc(1024)) == NULL) {
 			vc_log(1, "uuid_unparse memory failed\n");
@@ -2006,21 +1978,6 @@ dm_setup(const char *mapname, struct vcplay_info *info)
 			goto out;
 		}
 		uuid_unparse(info->uuid, uu_temp);
-#elif defined(__DragonFly__)
-		uuid_create(&info->uuid, &status);
-		if (status != uuid_s_ok) {
-			vc_log(1, "uuid_create failed\n");
-			ret = -1;
-			goto out;
-		}
-
-		uuid_to_string(&info->uuid, &uu_temp, &status);
-		if (uu_temp == NULL) {
-			vc_log(1, "uuid_to_string failed\n");
-			ret = -1;
-			goto out;
-		}
-#endif
 
 		if ((uu = malloc(1024)) == NULL) {
 			free(uu_temp);
@@ -2048,7 +2005,7 @@ dm_setup(const char *mapname, struct vcplay_info *info)
 			 * as they aren't encrypted.
 			 */
 
-			/*  /dev/ad0s0a              0 */
+			/*  /dev/loop0               0 */
 			/* dev---^       block off --^ */
 			snprintf(params, 512, "%s 0", dev);
 
@@ -2063,7 +2020,7 @@ dm_setup(const char *mapname, struct vcplay_info *info)
 			start = INFO_TO_DM_BLOCKS(info, offset);
 		}
 
-		/* aes-cbc-essiv:sha256 7997f8af... 0 /dev/ad0s0a 8 <opts> */
+		/* aes-cbc-essiv:sha256 7997f8af... 0 /dev/loop0  8 <opts> */
 		/*			   iv off---^  block off--^ <opts> */
 		snprintf(params, 512, "%s %s %" PRIu64 " %s %" PRIu64 " %s",
 		    cipher_chain->cipher->dm_crypt_str, cipher_chain->dm_key,
@@ -2089,11 +2046,9 @@ dm_setup(const char *mapname, struct vcplay_info *info)
 
 		if ((dm_task_run(dmt)) == 0) {
 			ret = -1;
-#if defined(__linux__)
 			if (dm_task_get_errno(dmt) == ENOENT) {
 				ret = ENOENT;
 			}
-#endif
 			if (ret != ENOENT) {
 				vc_log(1, "dm_task_run failed\n");
 			}
@@ -2152,11 +2107,9 @@ out:
 
 	free_safe_mem(params);
 
-#if defined(__linux__)
 	if (ret == ENOENT) {
 		log_kernel_crypto_options(cipher_chain->cipher);
 	}
-#endif
 	return ret;
 }
 

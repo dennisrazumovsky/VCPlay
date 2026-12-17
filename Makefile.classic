@@ -1,6 +1,3 @@
-# either linux or dragonfly
-SYSTEM?=linux
-
 DESTDIR?=
 PREFIX?=/usr/local
 LIBSUFFIX?=
@@ -51,28 +48,19 @@ else
   COMMON_CFLAGS+= -O3
 endif
 
-ifeq (${SYSTEM}, linux)
-  COMMON_CFLAGS+=	-D_GNU_SOURCE
-  LIBS+=	-lgcrypt -lgpg-error -ldevmapper -luuid
-  SRCS+=	crypto-gcrypt.c
-  OBJS+=	crypto-gcrypt.o
-  ifeq (${PBKDF_BACKEND}, gcrypt)
-    SRCS+=	pbkdf2-gcrypt.c
-    OBJS+=	pbkdf2-gcrypt.o
-  endif
-  ifeq (${PBKDF_BACKEND}, openssl)
-    SRCS+=	pbkdf2-openssl.c
-    OBJS+=	pbkdf2-openssl.o
-    LIBS+=	-lcrypto
-  endif
-endif
+COMMON_CFLAGS+=	-D_GNU_SOURCE
+LIBS+=	-lgcrypt -lgpg-error -ldevmapper -luuid
+SRCS+=	crypto-gcrypt.c
+OBJS+=	crypto-gcrypt.o
 
-ifeq (${SYSTEM}, dragonfly)
-  LIBS+=	-lcrypto -ldm -lprop
-  SRCS+=	crypto-dev.c
-  OBJS+=	crypto-dev.o
+ifeq (${PBKDF_BACKEND}, gcrypt)
+  SRCS+=	pbkdf2-gcrypt.c
+  OBJS+=	pbkdf2-gcrypt.o
+endif
+ifeq (${PBKDF_BACKEND}, openssl)
   SRCS+=	pbkdf2-openssl.c
   OBJS+=	pbkdf2-openssl.o
+  LIBS+=	-lcrypto
 endif
 
 OBJS_PROG= $(OBJS) main.o

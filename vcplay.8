@@ -407,8 +407,6 @@ backup header and, for VeraCrypt, its PIM.
 .El
 .Pp
 Sending a
-.Dv SIGINFO
-or
 .Dv SIGUSR1
 signal to a running
 .Nm
@@ -489,7 +487,7 @@ Create a VeraCrypt outer volume with PIM 600 and a hidden volume with PIM 700.
 .Ed
 .Pp
 Create a new TrueCrypt volume on
-.Pa /dev/vn0
+.Pa /dev/loop0
 using the cipher cascade
 of AES and Twofish and the Whirlpool hash algorithm for
 PBKDF2 password derivation and two keyfiles,
@@ -498,7 +496,7 @@ and
 .Pa two.key :
 .Bd -ragged -offset indent
 .Nm Fl -create
-.Fl -device Ns = Ns Cm /dev/vn0
+.Fl -device Ns = Ns Cm /dev/loop0
 .Fl -cipher Ns = Ns Cm TWOFISH-256-XTS,AES-256-XTS
 .Fl -pbkdf-prf Ns = Ns Cm whirlpool
 .Fl -keyfile Ns = Ns Cm one.key
@@ -506,7 +504,7 @@ and
 .Ed
 .Pp
 Map the outer volume on the TrueCrypt volume on
-.Pa /dev/vn0
+.Pa /dev/loop0
 as
 .Sy truecrypt1 ,
 but protect the hidden volume, using the keyfile
@@ -514,20 +512,20 @@ but protect the hidden volume, using the keyfile
 from being overwritten:
 .Bd -ragged -offset indent
 .Nm Fl -map Ns = Ns Cm truecrypt1
-.Fl -device Ns = Ns Cm /dev/vn0
+.Fl -device Ns = Ns Cm /dev/loop0
 .Fl -protect-hidden
 .Fl -keyfile-hidden Ns = Ns Cm hidden.key
 .Ed
 .Pp
 Map the hidden volume on the TrueCrypt volume on
-.Pa /dev/vn0
+.Pa /dev/loop0
 as
 .Sy truecrypt2 ,
 using the keyfile
 .Pa hidden.key :
 .Bd -ragged -offset indent
 .Nm Fl -map Ns = Ns Cm truecrypt2
-.Fl -device Ns = Ns Cm /dev/vn0
+.Fl -device Ns = Ns Cm /dev/loop0
 .Fl -keyfile Ns = Ns Cm hidden.key
 .Ed
 .Pp
@@ -545,23 +543,8 @@ on Linux:
 .Sy mount Cm /dev/mapper/secv Cm /mnt
 .Ed
 .Pp
-Similarly on
-.Dx :
-.Bd -ragged -offset indent
-.Sy vnconfig Cm vn1 Cm secvol
-.Ed
-.Bd -ragged -offset indent
-.Nm Fl -map Ns = Ns Cm secv
-.Fl -device Ns = Ns Cm /dev/vn1
-.Ed
-.Bd -ragged -offset indent
-.Sy mount Cm /dev/mapper/secv Cm /mnt
-.Ed
-.Pp
 Unmapping the volume
 .Sy truecrypt2
-on both Linux and
-.Dx
 after unmounting:
 .Bd -ragged -offset indent
 .Sy dmsetup Cm remove Cm truecrypt2

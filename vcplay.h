@@ -83,12 +83,7 @@
 
 #include <limits.h>
 #include <inttypes.h>
-
-#if defined(__DragonFly__)
-#include <uuid.h>
-#elif defined(__linux__)
 #include <uuid/uuid.h>
-#endif
 
 
 typedef uint64_t disksz_t;
