@@ -127,7 +127,7 @@ VeraCrypt removed TrueCrypt mode in version 1.26.7.
 | PBKDF2-HMAC-RIPEMD-160 (legacy) | <picture>![Supported][]</picture> | <picture>![Unsupported][]</picture> | <picture>![Supported][]</picture> |
 | PBKDF2-HMAC-SHA-1 (legacy TrueCrypt) | <picture>![Unsupported][]</picture> <picture>![No plans to add support][]</picture> | <picture>![Unsupported][]</picture> | <picture>![Supported][]</picture> |
 | PBKDF2-HMAC-BLAKE2s-256 | <picture>![Unsupported][]</picture> <picture>![Planned for an upcoming VCPlay update][]</picture> | <picture>![Supported][]</picture> | <picture>![Supported][]</picture> |
-| PBKDF2-HMAC-Streebog | <picture>![Unsupported][]</picture> <picture>![Planned for an upcoming VCPlay update][]</picture> | <picture>![Supported][]</picture> | <picture>![Supported][]</picture> |
+| PBKDF2-HMAC-Streebog-512<br>Unavailable in standard OpenSSL builds | <picture>![Unsupported][]</picture> <picture>![No plans to add support][]</picture> | <picture>![Supported][]</picture> | <picture>![Supported][]</picture> |
 | Argon2id on non-system VeraCrypt volumes | <picture>![Unsupported][]</picture> <picture>![Under consideration][]</picture> | <picture>![Supported][]</picture> | <picture>![Unsupported][]</picture> |
 | Open a non-system VeraCrypt volume with a custom PIM, including hidden volumes | <picture>![Supported][]</picture> | <picture>![Supported][]</picture> | <picture>![Supported][]</picture> |
 | Create a non-system VeraCrypt volume with a custom PIM, including hidden volumes | <picture>![Supported][]</picture> | <picture>![Supported][]</picture> | <picture>![Unsupported][]</picture> |

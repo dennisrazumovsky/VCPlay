@@ -12,10 +12,10 @@ non-system VeraCrypt volume or changing its passphrase.
 Support a custom PIM when opening an existing VeraCrypt system partition,
 using VeraCrypt's iteration rules for the volume's header hash.
 
-### BLAKE2s and Streebog for VeraCrypt volumes
+### BLAKE2s for VeraCrypt volumes
 
-Support PBKDF2-HMAC-BLAKE2s-256 and PBKDF2-HMAC-Streebog-512 when deriving
-header keys for non-system VeraCrypt volumes, including hidden volumes.
+Support PBKDF2-HMAC-BLAKE2s-256 when deriving header keys for non-system
+VeraCrypt volumes, including hidden volumes.
 
 ## Later
 
