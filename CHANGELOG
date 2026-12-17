@@ -1,4 +1,4 @@
-2026-12-14 Version 4.0 - Dennis Razumovsky <jpy95dg6@anonaddy.com>
+2026-12-16 Version 4.0.0 - Dennis Razumovsky <jpy95dg6@anonaddy.com>
 
  * vcplay and libvcplay can now open and create VeraCrypt volumes with
    a custom PIM when the volume uses PBKDF2. Outer and hidden volumes
@@ -24,6 +24,9 @@
    library can be installed alongside tc-play. The C API uses the
    vc_api_* prefix.
 
+ * Removed support for DragonFly BSD to focus development on Linux,
+   VCPlay's primary platform.
+
  * Fixed hidden volume protection for TrueCrypt and VeraCrypt. The
    outer mapping now ends just before the hidden data starts.
 
@@ -33,7 +36,17 @@
  * Fixed header recovery for some password and keyfile combinations
    and a memory leak when modifying a volume.
 
+ * Fixed passphrase confirmation when answers are piped into vcplay.
+   Each prompt now reads one line, leaving the next answer available
+   for the next prompt.
+
+ * When the Linux kernel cannot set up a cipher for a volume, vcplay
+   identifies the cipher that failed and lists the kernel settings to check.
+
  * Fixed the build with CMake 4 and updated the tests for Ruby 3.
+
+ * Cleaned up the C code, added a Makefile target to format it with
+   Uncrustify, and added a roadmap for upcoming work.
 
 
 2020-03-02 Version 3.3 - Alex Hornung <alex@alexhornung.com>
