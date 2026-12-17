@@ -40,10 +40,6 @@
 
 #include "vcplay.h"
 
-#ifndef SIGINFO
-#define SIGINFO SIGUSR1
-#endif
-
 #define FLAG_LONG_FDE		0xff01
 #define FLAG_LONG_USE_BACKUP	0xff02
 #define FLAG_LONG_MOD		0xff04
@@ -62,7 +58,7 @@ static
 void
 sig_handler(int sig)
 {
-	if ((sig == SIGUSR1 || sig == SIGINFO) && (summary_fn != NULL)) {
+	if (sig == SIGUSR1 && summary_fn != NULL) {
 		summary_fn();
 	}
 }
@@ -161,9 +157,9 @@ usage(void)
 	    "\t derivation when re-encrypting the header.\n"
 	    "\t To see valid options, specify '-a help'.\n"
 	    " -s <disk path>, --system-encryption=<disk path>\n"
-	    "\t Specifies that the disk (e.g. /dev/da0) is using system encryption.\n"
+	    "\t Specifies that the disk (e.g. /dev/sda) is using system encryption.\n"
 	    " --fde\n"
-	    "\t Specifies that the disk (e.g. /dev/da0) is using full disk encryption.\n"
+	    "\t Specifies that the disk (e.g. /dev/sda) is using full disk encryption.\n"
 	    " --use-backup\n"
 	    "\t Uses the backup headers (at the end of the volume) instead of the\n"
 	    "\t primary headers. Both normal and backup headers will be modified!\n"
@@ -199,11 +195,11 @@ usage(void)
 	    " -p, --prompt-passphrase\n"
 	    "\t Immediately prompt for a passphrase even if a keyfile is supplied.\n"
 	    " -s <disk path>, --system-encryption=<disk path>\n"
-	    "\t Specifies that the disk (e.g. /dev/da0) is using system encryption.\n"
+	    "\t Specifies that the disk (e.g. /dev/sda) is using system encryption.\n"
 	    " -t, --allow-trim\n"
 	    "\t Allow discards (TRIM command) on mapped volume.\n"
 	    " --fde\n"
-	    "\t Specifies that the disk (e.g. /dev/da0) is using full disk encryption.\n"
+	    "\t Specifies that the disk (e.g. /dev/sda) is using full disk encryption.\n"
 	    " --use-backup\n"
 	    "\t Uses the backup headers (at the end of the volume) instead of the\n"
 	    "\t primary headers.\n"
@@ -217,7 +213,7 @@ usage(void)
 	    "\n"
 	    "Valid options common to all commands are:\n"
 	    " -d <device path>, --device=<device path>\n"
-	    "\t Specifies the path to the volume to operate on (e.g. /dev/da0s1).\n"
+	    "\t Specifies the path to the volume to operate on (e.g. /dev/sda1).\n"
 	    " -f <key file>, --keyfile-hidden=<key file>\n"
 	    "\t Specifies a key file to use for the hidden volume password derivation.\n"
 	    "\t This option is only valid in combination with -e, --protect-hidden\n"
@@ -294,7 +290,6 @@ main(int argc, char *argv[])
 
 	atexit(check_and_purge_safe_mem);
 	signal(SIGUSR1, sig_handler);
-	signal(SIGINFO, sig_handler);
 
 	if ((opts = opts_init()) == NULL) {
 		fprintf(stderr, "Initialization failed (opts), exiting.");

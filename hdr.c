@@ -29,11 +29,7 @@
 
 #include <sys/types.h>
 
-#if defined(__DragonFly__)
-#include <sys/endian.h>
-#elif defined(__linux__)
 #include <endian.h>
-#endif
 #include <errno.h>
 #include <stddef.h>
 #include <stdio.h>

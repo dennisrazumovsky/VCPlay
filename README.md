@@ -13,8 +13,8 @@ Behind the simplicity of opening an encrypted volume with a
 single command are countless hours of patient, thoughtful work. This fork owes
 its existence to that dedication and to Alex’s generosity in sharing his work.
 
-VCPlay will stay simple KISS, easy to use, and portable across operating
-systems and hardware architectures.
+VCPlay will stay simple (KISS), easy to use, and portable across hardware
+architectures.
 
 The main goal of VCPlay is full compatibility with volumes from current versions
 of VeraCrypt. A volume created or changed in either program should open and work
@@ -138,13 +138,11 @@ either gcrypt or OpenSSL can be used. gcrypt only supports pbkdf2 since its
 July 2011 release (1.5.0), while OpenSSL has had pbkdf2 since around December
 2010, so its easier to find in most distros.
 
-The crypto options can be chosen with make/Makefile parameters. Building on Linux
-is as easy as doing
+To build VCPlay with the classic Makefile:
 
-    make -f Makefile.classic SYSTEM=linux
+    make -f Makefile.classic
 
-you can even skip the SYSTEM=linux, since that's the default. To choose the
-PBKDF backend, you can use either,
+To choose the PBKDF backend:
 
     make -f Makefile.classic PBKDF_BACKEND=openssl
 
@@ -152,10 +150,7 @@ or
 
     make -f Makefile.classic PBKDF_BACKEND=gcrypt
 
-The Linux build uses libdevmapper to configure the device mapper. The legacy
-DragonFly BSD port uses libdm for device mapping and OpenSSL for key derivation.
-It uses cryptodev(9) with cryptosoft for encryption and decryption, as shown in
-[`crypto-dev.c`](crypto-dev.c).
+VCPlay uses libdevmapper to configure the device mapper.
 
 On Ubuntu, the following dev packages are needed to build VCPlay:
 

@@ -28,12 +28,8 @@
  */
 
 #include <sys/types.h>
-#if defined(__DragonFly__)
-#include <sys/diskslice.h>
-#elif defined(__linux__)
 #include <linux/fs.h>
 #include <sys/ioctl.h>
-#endif
 #include <sys/stat.h>
 #include <sys/uio.h>
 #include <sys/select.h>
@@ -246,32 +242,6 @@ secure_erase(const char *dev, disksz_t bytes, size_t blksz)
 	return 0;
 }
 
-#if defined(__DragonFly__)
-int
-get_disk_info(const char *dev, disksz_t *blocks, size_t *bsize)
-{
-	struct partinfo pinfo;
-	int fd;
-
-	if ((fd = open(dev, O_RDONLY)) < 0) {
-		vc_log(1, "Error opening %s\n", dev);
-		return -1;
-	}
-
-	memset(&pinfo, 0, sizeof(struct partinfo));
-
-	if (ioctl(fd, DIOCGPART, &pinfo) < 0) {
-		close(fd);
-		return -1;
-	}
-
-	*blocks = (disksz_t)pinfo.media_blocks;
-	*bsize = pinfo.media_blksize;
-
-	close(fd);
-	return 0;
-}
-#elif defined(__linux__)
 int
 get_disk_info(const char *dev, disksz_t *blocks, size_t *bsize)
 {
@@ -300,7 +270,6 @@ get_disk_info(const char *dev, disksz_t *blocks, size_t *bsize)
 	close(fd);
 	return 0;
 }
-#endif
 
 int
 write_to_disk(const char *dev, off_t offset, size_t blksz, void *mem,
