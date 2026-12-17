@@ -83,8 +83,8 @@ removed TrueCrypt mode in version 1.26.7.
 | V2 TrueCrypt volumes, used by TrueCrypt 6.x–7.x | <picture>![Supported][]</picture> | <picture>![Unsupported][]</picture> | <picture>![Supported][]</picture> |
 | V2 VeraCrypt volumes | <picture>![Supported][]</picture> | <picture>![Supported][]</picture> | <picture>![Supported][]</picture> |
 | Non-system volume locations<br>File containers<br>Partitions<br>Whole devices without a bootloader | <picture>![Supported][]</picture> | <picture>![Supported][]</picture> | <picture>![Supported][]</picture> |
-| TrueCrypt header versions<br>1<br>2 | <picture>![Unsupported][]</picture> | <picture>![Unsupported][]</picture> | <picture>![Supported][]</picture> Read with compatible legacy settings |
-| TrueCrypt header versions<br>3<br>4<br>5 | <picture>![Supported][]</picture> | <picture>![Unsupported][]</picture> | <picture>![Supported][]</picture> |
+| TrueCrypt header versions: 1, 2 | <picture>![Unsupported][]</picture> | <picture>![Unsupported][]</picture> | <picture>![Supported][]</picture> Read with compatible legacy settings |
+| TrueCrypt header versions: 3, 4, 5 | <picture>![Supported][]</picture> | <picture>![Unsupported][]</picture> | <picture>![Supported][]</picture> |
 | VeraCrypt header version 5 | <picture>![Supported][]</picture> | <picture>![Supported][]</picture> | <picture>![Supported][]</picture> |
 | **Volume operations** | | | |
 | Open a V1 hidden volume | <picture>![Unsupported][]</picture> | <picture>![Unsupported][]</picture> | <picture>![Supported][]</picture> |
