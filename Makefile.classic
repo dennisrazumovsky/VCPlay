@@ -6,7 +6,7 @@ MANDIR?=$(PREFIX)/share/man
 SBINDIR?=$(PREFIX)/sbin
 INCLUDEDIR?=$(PREFIX)/include
 
-# either openssl or gcrypt
+# either openssl (3.0 or later) or gcrypt
 PBKDF_BACKEND?=openssl
 
 # system compiler, normally gcc

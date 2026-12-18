@@ -28,10 +28,25 @@
  */
 
 #include <errno.h>
+#include <openssl/err.h>
 #include <openssl/evp.h>
 
 #include "vcplay.h"
 
+int
+pbkdf2_is_supported(const struct pbkdf_prf_algo *hash)
+{
+	EVP_MD *md;
+	int supported;
+
+	/* Leave the caller's OpenSSL error queue intact when a digest is missing. */
+	ERR_set_mark();
+	md = EVP_MD_fetch(NULL, hash->algo, NULL);
+	supported = (md != NULL);
+	EVP_MD_free(md);
+	ERR_pop_to_mark();
+	return supported;
+}
 
 int
 pbkdf2(struct pbkdf_prf_algo *hash, const char *pass, int passlen,
@@ -40,8 +55,6 @@ pbkdf2(struct pbkdf_prf_algo *hash, const char *pass, int passlen,
 {
 	const EVP_MD *md;
 	int r;
-
-	OpenSSL_add_all_algorithms();
 
 	md = EVP_get_digestbyname(hash->algo);
 	if (md == NULL) {

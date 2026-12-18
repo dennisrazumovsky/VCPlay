@@ -1,4 +1,6 @@
-2026-12-16 Version 4.0.0 - Dennis Razumovsky <jpy95dg6@anonaddy.com>
+# Changelog
+
+## 2026-12-16 Version 4.0.0 - Dennis Razumovsky <jpy95dg6@anonaddy.com>
 
  * vcplay and libvcplay can now open and create VeraCrypt volumes with
    a custom PIM when the volume uses PBKDF2. Outer and hidden volumes
@@ -16,13 +18,22 @@
  * vcplay warns when the chosen PIM offers less protection against
    password guessing than the default for the volume's hash.
 
+ * Added Camellia-XTS and the Camellia-Serpent cipher cascade for
+   opening and creating VeraCrypt volumes.
+
+ * Added PBKDF2-HMAC-BLAKE2s-256 support for ordinary and hidden
+   non-system VeraCrypt volumes, including custom PIM values.
+
+ * Changed the project license to the GNU General Public License,
+   version 3 (GPL-3.0-only).
+
  * Ctrl+C can now stop the password check during a volume unlock in
    the foreground. If an unlock fails, the error message mentions
    that the volume may be unencrypted.
 
  * The fork is now called VCPlay. The vcplay command and libvcplay
    library can be installed alongside tc-play. The C API uses the
-   vc_api_* prefix.
+   `vc_api_*` prefix.
 
  * Removed support for DragonFly BSD to focus development on Linux,
    VCPlay's primary platform.
@@ -48,27 +59,23 @@
  * Cleaned up the C code, added a Makefile target to format it with
    Uncrustify, and added a roadmap for upcoming work.
 
-
-2020-03-02 Version 3.3 - Alex Hornung <alex@alexhornung.com>
+## 2020-03-02 Version 3.3 - Alex Hornung <alex@alexhornung.com>
 
  * Add new --prompt-passphrase option to reduce unlock time when both a
    passphrase and keyfiles are required (issue #75).
 
-
-2020-02-27 Version 3.1 - Alex Hornung <alex@alexhornung.com>
+## 2020-02-27 Version 3.1 - Alex Hornung <alex@alexhornung.com>
 
  * Various memory leak/use-after-free bugs (issue #67).
 
  * Minor improvements to CMakeLists.txt to allow for empty LIB_SUFFIX and
    overriding sbin/ vs bin/.
 
-
-2020-02-27 Version 3.0 - Alex Hornung <alex@alexhornung.com>
+## 2020-02-27 Version 3.0 - Alex Hornung <alex@alexhornung.com>
 
  * Added support for VeraCrypt volumes. See man page for more details.
 
-
-2014-03-10 Version 2.0 - Alex Hornung <alex@alexhornung.com>
+## 2014-03-10 Version 2.0 - Alex Hornung <alex@alexhornung.com>
 
  * Documented SIGINFO/SIGUSR1 behaviour in man page.
 
@@ -90,8 +97,7 @@
 
  * Complete API redesign.
 
-
-2013-07-31 Version 1.1 - Alex Hornung <alex@alexhornung.com>
+## 2013-07-31 Version 1.1 - Alex Hornung <alex@alexhornung.com>
 
 Special thanks to Mike Baker, Joshua Escamilla and Alon Bar-Lev
 for contributing fixes/improvements!
@@ -113,8 +119,7 @@ for contributing fixes/improvements!
 
  * Improvements to Makefile.classic.
 
-
-2013-05-15 Version 1.0 - Alex Hornung <alex@alexhornung.com>
+## 2013-05-15 Version 1.0 - Alex Hornung <alex@alexhornung.com>
 
  * Fixed bug in hidden volume protection (issue #28).
 
@@ -138,8 +143,7 @@ for contributing fixes/improvements!
 
  * Other minor bugfixes and tweaks.
 
-
-2012-11-16 Version 0.11 - Alex Hornung <alex@alexhornung.com>
+## 2012-11-16 Version 0.11 - Alex Hornung <alex@alexhornung.com>
 
 Special thanks to Cody Schafer(jmesmon) for providing some of the
 fixes and to all the people out there packaging tcplay for their

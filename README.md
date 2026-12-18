@@ -35,7 +35,7 @@ in the original project's
 
 ## About
 
-VCPlay is a BSD-licensed implementation of the TrueCrypt and VeraCrypt volume
+VCPlay is a GPLv3-licensed implementation of the TrueCrypt and VeraCrypt volume
 formats. Its command-line tool is named `vcplay`.
 
 This implementation supports mapping (opening) both system and normal TrueCrypt
@@ -62,6 +62,7 @@ the trial and error approach.
 
 VCPlay supports creating, modifying and mapping VeraCrypt volumes. See the
 [`vcplay(8)` manual](vcplay.8) for command-line options.
+`vcplay --pbkdf-prf=help` lists the hashes available in the active crypto backend.
 
 ## Volume compatibility
 
@@ -126,8 +127,9 @@ VeraCrypt removed TrueCrypt mode in version 1.26.7.
 | PBKDF2-HMAC-SHA-256 (VeraCrypt) | <picture>![Supported][]</picture> | <picture>![Supported][]</picture> | <picture>![Supported][]</picture> |
 | PBKDF2-HMAC-RIPEMD-160 (legacy) | <picture>![Supported][]</picture> | <picture>![Unsupported][]</picture> | <picture>![Supported][]</picture> |
 | PBKDF2-HMAC-SHA-1 (legacy TrueCrypt) | <picture>![Unsupported][]</picture> <picture>![No plans to add support][]</picture> | <picture>![Unsupported][]</picture> | <picture>![Supported][]</picture> |
-| PBKDF2-HMAC-BLAKE2s-256 | <picture>![Unsupported][]</picture> <picture>![Planned for an upcoming VCPlay update][]</picture> | <picture>![Supported][]</picture> | <picture>![Supported][]</picture> |
-| PBKDF2-HMAC-Streebog-512<br>Unavailable in standard OpenSSL builds | <picture>![Unsupported][]</picture> <picture>![No plans to add support][]</picture> | <picture>![Supported][]</picture> | <picture>![Supported][]</picture> |
+| PBKDF2-HMAC-BLAKE2s-256 (non-system volumes) | <picture>![Supported][]</picture> | <picture>![Supported][]</picture> | <picture>![Supported][]</picture> |
+| PBKDF2-HMAC-BLAKE2s-256 (system partitions) | <picture>![Unsupported][]</picture> <picture>![Planned for an upcoming VCPlay update][]</picture> | <picture>![Supported][]</picture> | <picture>![Supported][]</picture> |
+| PBKDF2-HMAC-Streebog-512 | <picture>![Unsupported][]</picture> <picture>![No plans to add support][]</picture><br>Unavailable in standard OpenSSL builds | <picture>![Supported][]</picture> | <picture>![Supported][]</picture> |
 | Argon2id on non-system VeraCrypt volumes | <picture>![Unsupported][]</picture> <picture>![Under consideration][]</picture> | <picture>![Supported][]</picture> | <picture>![Unsupported][]</picture> |
 | Open a non-system VeraCrypt volume with a custom PIM, including hidden volumes | <picture>![Supported][]</picture> | <picture>![Supported][]</picture> | <picture>![Supported][]</picture> |
 | Create a non-system VeraCrypt volume with a custom PIM, including hidden volumes | <picture>![Supported][]</picture> | <picture>![Supported][]</picture> | <picture>![Unsupported][]</picture> |
@@ -152,10 +154,8 @@ supported by VCPlay. [VeraCrypt ciphers](https://veracrypt.io/en/Encryption%20Al
 
 ## Implementation notes
 
-On Linux gcrypt is used for the encryption and decryption. For the hash/pbkdf2
-either gcrypt or OpenSSL can be used. gcrypt only supports pbkdf2 since its
-July 2011 release (1.5.0), while OpenSSL has had pbkdf2 since around December
-2010, so its easier to find in most distros.
+On Linux libgcrypt is used for encryption and decryption. The PBKDF2 backend
+can use libgcrypt 1.5.0 or later or OpenSSL 3.0 or later.
 
 To build VCPlay with the classic Makefile:
 
@@ -175,6 +175,7 @@ On Ubuntu, the following dev packages are needed to build VCPlay:
 
     apt-get install build-essential libdevmapper-dev libgcrypt11-dev uuid-dev
 
+The OpenSSL backend also requires the `libssl-dev` package, version 3.0 or later.
 
 ### CMake
 
@@ -263,8 +264,9 @@ VCPlay supports Linux.
 
 ## Licensing
 
-The project is under a two-clause BSD license. I would consider dual-licensing
-it if required. Drop me an email to discuss the options.
+VCPlay is distributed under the [GNU General Public License, version 3](LICENSE)
+(GPL-3.0-only). The original copyright and license notices are retained in
+[NOTICE](NOTICE) and the source files.
 
 
 

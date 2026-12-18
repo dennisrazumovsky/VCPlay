@@ -458,6 +458,10 @@ PBKDF2 PRFs suffixed with
 are VeraCrypt PRFs, whilst all others are legacy TrueCrypt PRFs.
 By default, new volumes are created with a VeraCrypt PRF to offer better
 security.
+The
+.Cm BLAKE2s-256-VC
+PRF is available for non-system VeraCrypt volumes, including hidden volumes,
+when the crypto backend supports BLAKE2s-256.
 .Pp
 With the default PIM, failed unlocking attempts even for legacy TrueCrypt volumes take
 significantly longer than before, as

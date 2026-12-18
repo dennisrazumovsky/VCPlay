@@ -40,6 +40,30 @@ Feature: Command line VeraCrypt volume creation
     Then I expect vcplay to succeed
     And I expect volume tmpvol1 to match VeraCrypt volume test_camellia_serpent.vc with passphrase "test"
 
+  Scenario: Create a VeraCrypt hidden volume with BLAKE2s and a custom PIM
+    Given I create a volume tmpvol1 of size 2M with the following parameters:
+      | passphrase        | vcplay-blake2s-outer-test  |
+      | pbkdf_prf         | BLAKE2s-256-VC             |
+      | create_hidden     | yes                        |
+      | hidden_mb         | 1                          |
+      | passphrase_hidden | vcplay-blake2s-hidden-test |
+      | pim_hidden        | 486                        |
+    Then I expect vcplay to succeed
+    When I request information about volume tmpvol1 using the following settings:
+      | passphrase | vcplay-blake2s-outer-test |
+    Then I expect vcplay to succeed
+    And I expect vcplay to report the following:
+      | PBKDF2 PRF        | BLAKE2s-256-VC |
+      | PBKDF2 iterations | 500000         |
+    When I request information about volume tmpvol1 using the following settings:
+      | passphrase | vcplay-blake2s-hidden-test |
+      | pim        | 486                        |
+      | use_backup | yes                        |
+    Then I expect vcplay to succeed
+    And I expect vcplay to report the following:
+      | PBKDF2 PRF        | BLAKE2s-256-VC |
+      | PBKDF2 iterations | 501000         |
+
   Scenario: Create a VeraCrypt volume with PIM 486
     Given I create a volume tmpvol1 of size 10M with the following parameters:
       | passphrase | testtest    |

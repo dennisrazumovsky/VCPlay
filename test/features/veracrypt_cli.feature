@@ -109,6 +109,31 @@ Feature: Command line info/map using VeraCrypt volumes
       | IV offset          | 256 sectors                                 |
       | Block offset       | 256 sectors                                 |
 
+  Scenario Outline: Read a VeraCrypt-created BLAKE2s volume
+    Given I request information about volume <image> using the following settings:
+      | passphrase | <passphrase> |
+      | pim        | <pim>        |
+    Then I expect vcplay to succeed
+    And I expect vcplay to report the following:
+      | PBKDF2 PRF        | BLAKE2s-256-VC |
+      | PBKDF2 iterations | <iterations>   |
+      | Signature         | VERA           |
+    When I request information about volume <image> using the following settings:
+      | passphrase | <passphrase> |
+      | pim        | <pim>        |
+      | use_backup | yes          |
+    Then I expect vcplay to succeed
+    And I expect vcplay to report the following:
+      | PBKDF2 PRF        | BLAKE2s-256-VC |
+      | PBKDF2 iterations | <iterations>   |
+      | Signature         | VERA           |
+
+    Examples:
+      | image                  | passphrase                 | pim | iterations |
+      | test_blake2s.vc        | vcplay-blake2s-outer-test  | 486 | 501000     |
+      | test_hidden_blake2s.vc | vcplay-blake2s-outer-test  | 0   | 500000     |
+      | test_hidden_blake2s.vc | vcplay-blake2s-hidden-test | 486 | 501000     |
+
   Scenario: Map a VeraCrypt Camellia volume
     Given I map volume test_camellia.vc as vcplay_test using the following settings:
       | passphrase | test |
