@@ -35,7 +35,7 @@ in the original project's
 
 ## About
 
-VCPlay is a BSD-licensed implementation of the TrueCrypt and VeraCrypt volume
+VCPlay is a GPLv3-licensed implementation of the TrueCrypt and VeraCrypt volume
 formats. Its command-line tool is named `vcplay`.
 
 This implementation supports mapping (opening) both system and normal TrueCrypt
@@ -129,7 +129,7 @@ VeraCrypt removed TrueCrypt mode in version 1.26.7.
 | PBKDF2-HMAC-SHA-1 (legacy TrueCrypt) | <picture>![Unsupported][]</picture> <picture>![No plans to add support][]</picture> | <picture>![Unsupported][]</picture> | <picture>![Supported][]</picture> |
 | PBKDF2-HMAC-BLAKE2s-256 (non-system volumes) | <picture>![Supported][]</picture> | <picture>![Supported][]</picture> | <picture>![Supported][]</picture> |
 | PBKDF2-HMAC-BLAKE2s-256 (system partitions) | <picture>![Unsupported][]</picture> <picture>![Planned for an upcoming VCPlay update][]</picture> | <picture>![Supported][]</picture> | <picture>![Supported][]</picture> |
-| PBKDF2-HMAC-Streebog-512<br>Unavailable in standard OpenSSL builds | <picture>![Unsupported][]</picture> <picture>![No plans to add support][]</picture> | <picture>![Supported][]</picture> | <picture>![Supported][]</picture> |
+| PBKDF2-HMAC-Streebog-512 | <picture>![Unsupported][]</picture> <picture>![No plans to add support][]</picture><br>Unavailable in standard OpenSSL builds | <picture>![Supported][]</picture> | <picture>![Supported][]</picture> |
 | Argon2id on non-system VeraCrypt volumes | <picture>![Unsupported][]</picture> <picture>![Under consideration][]</picture> | <picture>![Supported][]</picture> | <picture>![Unsupported][]</picture> |
 | Open a non-system VeraCrypt volume with a custom PIM, including hidden volumes | <picture>![Supported][]</picture> | <picture>![Supported][]</picture> | <picture>![Supported][]</picture> |
 | Create a non-system VeraCrypt volume with a custom PIM, including hidden volumes | <picture>![Supported][]</picture> | <picture>![Supported][]</picture> | <picture>![Unsupported][]</picture> |
@@ -264,8 +264,9 @@ VCPlay supports Linux.
 
 ## Licensing
 
-The project is under a two-clause BSD license. I would consider dual-licensing
-it if required. Drop me an email to discuss the options.
+VCPlay is distributed under the [GNU General Public License, version 3](LICENSE)
+(GPL-3.0-only). The original copyright and license notices are retained in
+[NOTICE](NOTICE) and the source files.
 
 
 
