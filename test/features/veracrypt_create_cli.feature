@@ -24,6 +24,22 @@ Feature: Command line VeraCrypt volume creation
       | IV offset          | 256 sectors       |
       | Block offset       | 256 sectors       |
 
+  Scenario: Create a 512 KiB VeraCrypt volume with Camellia-XTS
+    Given I create a volume tmpvol1 of size 512K with the following parameters:
+      | passphrase | test             |
+      | pbkdf_prf  | SHA512-VC        |
+      | cipher     | CAMELLIA-256-XTS |
+    Then I expect vcplay to succeed
+    And I expect volume tmpvol1 to match VeraCrypt volume test_camellia.vc with passphrase "test"
+
+  Scenario: Create a 512 KiB VeraCrypt volume with the Camellia–Serpent cascade
+    Given I create a volume tmpvol1 of size 512K with the following parameters:
+      | passphrase | test                             |
+      | pbkdf_prf  | SHA512-VC                        |
+      | cipher     | SERPENT-256-XTS,CAMELLIA-256-XTS |
+    Then I expect vcplay to succeed
+    And I expect volume tmpvol1 to match VeraCrypt volume test_camellia_serpent.vc with passphrase "test"
+
   Scenario: Create a VeraCrypt volume with PIM 486
     Given I create a volume tmpvol1 of size 10M with the following parameters:
       | passphrase | testtest    |

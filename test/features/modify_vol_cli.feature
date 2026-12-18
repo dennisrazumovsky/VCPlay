@@ -364,3 +364,24 @@ Feature: Command line volume modification
       | use_backup | yes  |
     Then I expect vcplay to report the following:
       | Signature | TRUE |
+
+  Scenario: Refuse to convert a Camellia volume to TrueCrypt
+    Given I create a volume tmpvol1 of size 10M with the following parameters:
+      | passphrase | test             |
+      | pbkdf_prf  | SHA512-VC        |
+      | cipher     | CAMELLIA-256-XTS |
+    And I expect vcplay to succeed
+    When I modify volume tmpvol1 using the following settings:
+      | passphrase     | test   |
+      | new_passphrase | test   |
+      | new_pbkdf_prf  | SHA512 |
+    Then I expect vcplay to fail
+    When I request information about volume tmpvol1 using the following settings:
+      | passphrase | test |
+    Then I expect vcplay to report the following:
+      | Signature | VERA |
+    When I request information about volume tmpvol1 using the following settings:
+      | passphrase | test |
+      | use_backup | yes  |
+    Then I expect vcplay to report the following:
+      | Signature | VERA |

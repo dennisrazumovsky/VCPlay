@@ -104,6 +104,24 @@ Feature: Command line volume creation
       | IV offset          | 16128 sectors               |
       | Block offset       | 16128 sectors               |
 
+  Scenario: Refuse to create a TrueCrypt volume with a Camellia cascade
+    Given I create a volume tmpvol1 of size 10M with the following parameters:
+      | passphrase | test                           |
+      | pbkdf_prf  | SHA512                         |
+      | cipher     | SERPENT-256-XTS,CAMELLIA-256-XTS |
+    Then I expect vcplay to fail
+
+  Scenario: Refuse to create a hidden TrueCrypt volume with Camellia
+    Given I create a volume tmpvol1 of size 10M with the following parameters:
+      | passphrase        | test             |
+      | pbkdf_prf         | SHA512-VC        |
+      | create_hidden     | yes              |
+      | hidden_mb         | 2                |
+      | passphrase_hidden | hidden           |
+      | pbkdf_prf_hidden  | SHA512           |
+      | cipher_hidden     | CAMELLIA-256-XTS |
+    Then I expect vcplay to fail
+
   Scenario: Hidden volume #3
     Given I create a volume tmpvol1 of size 10M with the following parameters:
       | passphrase        | test                             |

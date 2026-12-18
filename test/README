@@ -64,11 +64,12 @@ use_backup              | yes/no
 
 Where <map_name> is the mapped name of a volume previously mapped.
 
-* "Given I create a volume <volume_name> of size <size_mb>M with the following parameters:"
+* "Given I create a volume <volume_name> of size <size><unit> with the following parameters:"
 * "Given I create a volume <volume_name> of size <size_mb>M using the API with the following parameters:"
 
 Where <volume_name> is a file name that will be created to contain the newly
-created volume. Its size will be <size_mb> MB.
+created volume. The CLI step accepts K for KiB and M for MiB. The API step
+accepts M for MiB.
 The parameters are specified in a table - the following are all possible parameters:
 passphrase              | Any passphrase
 keyfiles                | path_to_kf1, path_to_kf2, ...
@@ -147,6 +148,12 @@ Block offset            | A string such as "131072 bytes"
 The "Given I request information about mapped volume" steps will
 generate the same information, except the PBKDF2 and CRC Key Data
 fields will be missing.
+
+* "Then I expect volume <volume_name> to match VeraCrypt volume <reference_name> with passphrase \"<passphrase>\""
+
+Compares file size and the properties reported by --info for the primary and
+backup headers. The device name and key data checksum are excluded because
+they differ between independently created volumes.
 
 * "Then I expect vcplay to succeed"
 

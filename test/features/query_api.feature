@@ -8,9 +8,11 @@ Feature: API query functions
       | AES-256-XTS                                 | 1       | 64      |
       | TWOFISH-256-XTS                             | 1       | 64      |
       | SERPENT-256-XTS                             | 1       | 64      |
+      | CAMELLIA-256-XTS                            | 1       | 64      |
       | TWOFISH-256-XTS,AES-256-XTS                 | 2       | 128     |
       | AES-256-XTS,SERPENT-256-XTS                 | 2       | 128     |
       | SERPENT-256-XTS,TWOFISH-256-XTS             | 2       | 128     |
+      | SERPENT-256-XTS,CAMELLIA-256-XTS            | 2       | 128     |
       | AES-256-XTS,TWOFISH-256-XTS,SERPENT-256-XTS | 3       | 192     |
       | SERPENT-256-XTS,TWOFISH-256-XTS,AES-256-XTS | 3       | 192     |
 

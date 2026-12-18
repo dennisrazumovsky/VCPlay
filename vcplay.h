@@ -100,6 +100,9 @@ struct pbkdf_prf_algo {
 
 #define DEFAULT_PRF_ALGO_IDX	6
 
+#define VC_CIPHER_BOTH_FORMATS	0
+#define VC_CIPHER_VERACRYPT_ONLY	1
+
 struct vc_crypto_algo {
 	const char *name;
 	const char *dm_crypt_str;
@@ -107,6 +110,7 @@ struct vc_crypto_algo {
 	int ivlen;
 	const char *display_name;
 	const char *kernel_config;
+	int veracrypt_only;
 };
 
 struct vc_cipher_chain {

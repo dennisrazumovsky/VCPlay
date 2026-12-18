@@ -107,9 +107,10 @@ struct vc_crypto_algo vc_crypto_algos[] = {
 	{ "TWOFISH-128-XTS",	"twofish-xts-plain",	32,	8 },
 	{ "SERPENT-128-XTS",	"serpent-xts-plain",	32,	8 },
 #endif
-	{ "AES-256-XTS",	"aes-xts-plain64",	64,	8,	"AES", "CONFIG_CRYPTO_AES" },
-	{ "TWOFISH-256-XTS",	"twofish-xts-plain64",	64,	8,	"Twofish", "CONFIG_CRYPTO_TWOFISH" },
-	{ "SERPENT-256-XTS",	"serpent-xts-plain64",	64,	8,	"Serpent", "CONFIG_CRYPTO_SERPENT" },
+	{ "AES-256-XTS",	"aes-xts-plain64",	64,	8,	"AES",      "CONFIG_CRYPTO_AES",      VC_CIPHER_BOTH_FORMATS },
+	{ "TWOFISH-256-XTS",	"twofish-xts-plain64",	64,	8,	"Twofish",  "CONFIG_CRYPTO_TWOFISH",  VC_CIPHER_BOTH_FORMATS },
+	{ "SERPENT-256-XTS",	"serpent-xts-plain64",	64,	8,	"Serpent",  "CONFIG_CRYPTO_SERPENT",  VC_CIPHER_BOTH_FORMATS },
+	{ "CAMELLIA-256-XTS",	"camellia-xts-plain64",	64,	8,	"Camellia", "CONFIG_CRYPTO_CAMELLIA", VC_CIPHER_VERACRYPT_ONLY },
 	{ 0 }
 };
 
@@ -129,6 +130,8 @@ const char *valid_cipher_chains[][MAX_CIPHER_CHAINS] = {
 	{ "TWOFISH-256-XTS", "AES-256-XTS", NULL },
 	{ "AES-256-XTS", "SERPENT-256-XTS", NULL },
 	{ "SERPENT-256-XTS", "TWOFISH-256-XTS", NULL },
+	{ "CAMELLIA-256-XTS", NULL },
+	{ "SERPENT-256-XTS", "CAMELLIA-256-XTS", NULL },
 	{ NULL }
 };
 
@@ -454,6 +457,27 @@ adjust_info(struct vcplay_info *info, struct vcplay_info *hinfo)
 }
 
 static int
+check_cipher_format(const struct vc_cipher_chain *chain,
+    const struct pbkdf_prf_algo *prf)
+{
+	if (strcmp(prf->sig, VERACRYPT_SIG) == 0) {
+		return 0;
+	}
+
+	while (chain != NULL) {
+		if (chain->cipher->veracrypt_only) {
+			vc_log(1, "The %s cipher requires a VeraCrypt volume\n",
+			    chain->cipher->display_name);
+			errno = EINVAL;
+			return -1;
+		}
+		chain = chain->next;
+	}
+
+	return 0;
+}
+
+static int
 supports_pim(const struct pbkdf_prf_algo *prf)
 {
 	return !prf->sys && strcmp(prf->sig, VERACRYPT_SIG) == 0;
@@ -623,6 +647,9 @@ create_volume(struct vcplay_opts *opts)
 	}
 
 	outer_prf = *base_prf;
+	if (check_cipher_format(opts->cipher_chain, &outer_prf) != 0) {
+		return -1;
+	}
 	if (apply_pim(&outer_prf, opts->pim, 1) != 0) {
 		vc_log(1, "A positive PIM for the outer volume requires a VeraCrypt PRF\n");
 		errno = EINVAL;
@@ -635,6 +662,9 @@ create_volume(struct vcplay_opts *opts)
 			hidden_prf = *opts->h_prf_algo;
 		}
 
+		if (check_cipher_format(opts->h_cipher_chain, &hidden_prf) != 0) {
+			return -1;
+		}
 		if (apply_pim(&hidden_prf, opts->h_pim, 1) != 0) {
 			vc_log(1, "A positive PIM for the hidden volume requires a VeraCrypt PRF\n");
 			errno = EINVAL;
@@ -1370,6 +1400,9 @@ modify_volume(struct vcplay_opts *opts)
 	prf = *info->pbkdf_prf;
 	if (opts->new_prf_algo != NULL && !restore) {
 		prf = *opts->new_prf_algo;
+	}
+	if (check_cipher_format(info->cipher_chain, &prf) != 0) {
+		goto out;
 	}
 	if ((change_pim && !supports_pim(&prf)) ||
 	    apply_pim(&prf, write_pim, !restore) != 0) {
