@@ -122,8 +122,9 @@ vc_api_prf_iterate(vc_api_prf_iterator_fn fn, void *priv)
 	}
 
 	for (i = 0; pbkdf_prf_algos[i].name != NULL; i++) {
-		/* Skip over sys PRFs */
-		if (pbkdf_prf_algos[i].sys) {
+		/* Skip system PRFs and hashes unavailable in the active backend. */
+		if (pbkdf_prf_algos[i].sys ||
+		    !pbkdf2_is_supported(&pbkdf_prf_algos[i])) {
 			continue;
 		}
 

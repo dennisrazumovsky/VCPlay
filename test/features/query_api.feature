@@ -19,10 +19,11 @@ Feature: API query functions
   Scenario: Query PRFs
     Given I query the available PRFs with the API
     Then I expect to see the following PRFs:
-      | whirlpool    |
-      | SHA512       |
-      | RIPEMD160    |
-      | RIPEMD160-VC |
-      | SHA512-VC    |
-      | whirlpool-VC |
-      | SHA256-VC    |
+      | whirlpool      |
+      | SHA512         |
+      | RIPEMD160      |
+      | RIPEMD160-VC   |
+      | SHA512-VC      |
+      | whirlpool-VC   |
+      | SHA256-VC      |
+      | BLAKE2s-256-VC |

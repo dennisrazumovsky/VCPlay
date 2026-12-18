@@ -97,6 +97,7 @@ struct pbkdf_prf_algo pbkdf_prf_algos[] = {
 	{ "whirlpool-VC",	"whirlpool",	PIM_ITERATIONS(DEFAULT_PIM_VALUE), VERACRYPT_SIG, 0},
 	{ "SHA256-VC",		"SHA256",	PIM_ITERATIONS(DEFAULT_PIM_VALUE), VERACRYPT_SIG, 0},
 	{ "SHA256-VC",		"SHA256",	200000,	VERACRYPT_SIG, 1},
+	{ "BLAKE2s-256-VC",	"BLAKE2s256",	PIM_ITERATIONS(DEFAULT_PIM_VALUE), VERACRYPT_SIG, 0},
 	{ 0 }
 };
 
@@ -534,6 +535,9 @@ process_hdr(const char *dev, int flags, unsigned char *pass, int passlen,
 	for (i = 0; !found && pbkdf_prf_algos[i].name != NULL; i++) {
 		prf = pbkdf_prf_algos[i];
 		if (apply_pim(&prf, pim, 0) != 0) {
+			continue;
+		}
+		if (!pbkdf2_is_supported(&prf)) {
 			continue;
 		}
 #ifdef DEBUG
@@ -2278,6 +2282,11 @@ check_prf_algo(const char *algo, int sys, int quiet)
 		}
 
 		if (strcmp(algo, pbkdf_prf_algos[i].name) == 0) {
+			if (!pbkdf2_is_supported(&pbkdf_prf_algos[i])) {
+				vc_log(1, "PBKDF2 hash %s is unavailable in the active crypto backend\n",
+				    algo);
+				return NULL;
+			}
 			return &pbkdf_prf_algos[i];
 		}
 	}
@@ -2285,7 +2294,8 @@ check_prf_algo(const char *algo, int sys, int quiet)
 	if (!quiet) {
 		fprintf(stderr, "Valid PBKDF PRF algorithms are: ");
 		for (i = 0; pbkdf_prf_algos[i].name != NULL; i++) {
-			if (sys != pbkdf_prf_algos[i].sys) {
+			if (sys != pbkdf_prf_algos[i].sys ||
+			    !pbkdf2_is_supported(&pbkdf_prf_algos[i])) {
 				continue;
 			}
 			fprintf(stderr, "%s ", pbkdf_prf_algos[i].name);

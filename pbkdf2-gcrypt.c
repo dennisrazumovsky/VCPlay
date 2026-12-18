@@ -42,7 +42,7 @@
 
 static
 int
-get_gcrypt_hash_id(struct pbkdf_prf_algo *hash)
+get_gcrypt_hash_id(const struct pbkdf_prf_algo *hash)
 {
 	if (strcmp(hash->algo, "RIPEMD160") == 0) {
 		return GCRY_MD_RMD160;
@@ -52,9 +52,19 @@ get_gcrypt_hash_id(struct pbkdf_prf_algo *hash)
 		return GCRY_MD_SHA256;
 	} else if (strcmp(hash->algo, "whirlpool") == 0) {
 		return GCRY_MD_WHIRLPOOL;
+	} else if (strcmp(hash->algo, "BLAKE2s256") == 0) {
+		return gcry_md_map_name("BLAKE2S_256");
 	} else {
 		return -1;
 	}
+}
+
+int
+pbkdf2_is_supported(const struct pbkdf_prf_algo *hash)
+{
+	int hash_id = get_gcrypt_hash_id(hash);
+
+	return hash_id > 0 && gcry_md_test_algo(hash_id) == 0;
 }
 
 int

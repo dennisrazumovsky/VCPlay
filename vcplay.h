@@ -281,6 +281,7 @@ int vc_decrypt(struct vc_cipher_chain *cipher_chain, unsigned char *key,
 int syscrypt(struct vc_crypto_algo *cipher, unsigned char *key, size_t klen,
     unsigned char *iv, unsigned char *in, unsigned char *out, size_t len,
     int do_encrypt);
+int pbkdf2_is_supported(const struct pbkdf_prf_algo *hash);
 int pbkdf2(struct pbkdf_prf_algo *hash, const char *pass, int passlen,
     const unsigned char *salt, int saltlen,
     int keylen, unsigned char *out);
